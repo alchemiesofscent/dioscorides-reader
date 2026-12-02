@@ -112,6 +112,8 @@ def load(lock_path: Path = LOCK, venenis: bool = False) -> dict | None:
             raise ValueError("The build includes the treatises on poisons but no rows to them are vendored")
         rows += vendored(lock_path, extra["vendored"], extra["sha256"], extra["rows"])
     out: dict[str, dict] = {}
+    # an edition whose rows were added from a later commit of the concordance (vendor_concordance.py --only)
+    added = {e["version"]: e["commit"] for e in lock.get("added", [])}
     for row in rows:
         if row["relation"] != "edition_of":
             raise ValueError(f"Unexpected relation in vendored concordance rows: {row['relation']}")
@@ -145,7 +147,7 @@ def load(lock_path: Path = LOCK, venenis: bool = False) -> dict | None:
             del entry["parts"]
         statuses = entry.pop("statuses")
         entry["status"] = "checked" if statuses == {"checked"} else "proposed"
-        entry["source"] = {"repository": lock["repository"], "commit": lock["commit"]}
+        entry["source"] = {"repository": lock["repository"], "commit": added.get(version, lock["commit"])}
     return out
 
 

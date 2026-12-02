@@ -1,6 +1,7 @@
 """Vendor the concordance's edition_of rows at one commit, with their lock.
 
     python scripts/vendor_concordance.py CONCORDANCE_CHECKOUT COMMIT
+    python scripts/vendor_concordance.py CONCORDANCE_CHECKOUT COMMIT --only VERSION
 
 Reads links.tsv at COMMIT (git show) and keeps the rows with relation edition_of, in the columns
 urn_a, relation, urn_b, status only: this repository is public and the concordance is private, so
@@ -18,6 +19,14 @@ reader pairs two parts only where they overlap. These are computed with the conc
 tools/editions/sections.py, so the checkout must be at COMMIT with its local sources configured.
 Writes concordance/edition_of.tsv, concordance/edition_of_tlg1118.tsv and concordance.lock.json
 (repository, commit, sha256 of links.tsv and of the vendored rows of each file).
+
+--only VERSION adds one edition's rows from COMMIT and leaves every other row as it is vendored (the lock's
+"added" lists the edition, its commit and its rows; a later full vendoring replaces everything). It is for an
+edition that is new to the concordance while the corpus pinned here still has an earlier Wellmann text than the
+one the concordance now pins: the two key the book prefaces and one chapter differently (READER_KEYS), and the
+rows are written with the keys of the corpus's Wellmann, since the reader pairs chapters by them. Only links to
+whole Wellmann chapters can be added this way: the word offsets of a part are counted in the concordance's
+Wellmann text, so an edition with such links has to wait for a full vendoring against a matching corpus.
 """
 import hashlib
 import json
@@ -32,6 +41,10 @@ VENENIS = ("urn:cts:greekLit:tlg1118.tlg001.", "urn:cts:greekLit:tlg1118.tlg002.
 COLUMNS = ("urn_a", "relation", "urn_b", "status")
 SPAN = ("w_from", "w_to", "a_lead", "w_lead")
 LEAD = 3
+# Wellmann chapter keys of the concordance's pin (wellmann-edition) -> those of the corpus pinned in
+# corpus.lock.json (edition-workbench's Wellmann): the prefaces, and the pyrethron chapter, which the corpus
+# numbers 3.73b beside a 3.73a. Every other chapter key is the same in both (compared 2026-12-02).
+READER_KEYS = {"1.pr": "1.praef", "2.pr": "2.arg", "3.pr": "3.arg", "4.pr": "4.arg", "5.pr": "5.arg", "3.73": "3.73b"}
 
 
 def text_id(S, urn):
@@ -77,6 +90,54 @@ def lead(S, T, urn):
     return " ".join(f for _, _, f in words[i:i + LEAD])
 
 
+def add_edition(checkout, commit, version):
+    """--only: VERSION's rows from COMMIT beside the rows already vendored."""
+    full = subprocess.run(["git", "-C", checkout, "rev-parse", commit], check=True, capture_output=True,
+                          text=True).stdout.strip()
+    if any(version == v for v in PRIVATE):
+        sys.exit(f"{version} is not vendored (in copyright)")
+    links = subprocess.run(["git", "-C", checkout, "show", f"{full}:links.tsv"], check=True,
+                           capture_output=True).stdout
+    lines = links.decode("utf-8").splitlines()
+    head = lines[0].split("\t")
+    idx = [head.index(c) for c in COLUMNS]
+    prefix = WELLMANN.rsplit(".", 1)[0] + f".{version}:"
+    new, mapped = [], {}
+    for line in lines[1:]:
+        cells = line.split("\t")
+        a, relation, b, status = (cells[i] for i in idx)
+        if relation != "edition_of" or not a.startswith(prefix):
+            continue
+        if not b.startswith(WELLMANN):
+            sys.exit(f"{a}: its target is not in Wellmann's Dioscorides: {b}")
+        key = b[len(WELLMANN):]
+        if "@" in a or "@" in key or "-" in key or key.count(".") != 1:
+            sys.exit(f"{a} -> {b}: a link to part of a chapter needs a full vendoring (see --only above)")
+        if key in READER_KEYS:
+            mapped[key] = READER_KEYS[key]
+        new.append("\t".join([a, relation, WELLMANN + READER_KEYS.get(key, key), status, "", "", "", ""]) + "\n")
+    if not new:
+        sys.exit(f"no edition_of rows of {version} at {full[:12]}")
+    path, lock_path = ROOT / "concordance" / "edition_of.tsv", ROOT / "concordance.lock.json"
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    old = path.read_bytes()
+    if hashlib.sha256(old).hexdigest() != lock["edition_of_sha256"]:
+        sys.exit("concordance/edition_of.tsv is not the file concordance.lock.json names")
+    kept = [line for line in old.decode("utf-8").splitlines(keepends=True) if not line.startswith(prefix)]
+    if kept[0] != "\t".join(COLUMNS + SPAN) + "\n":
+        sys.exit("concordance/edition_of.tsv has other columns than this script writes")
+    data = "".join(kept + new).encode("utf-8")
+    path.write_bytes(data)
+    lock["rows"] = len(kept) - 1 + len(new)
+    lock["edition_of_sha256"] = hashlib.sha256(data).hexdigest()
+    lock["added"] = [e for e in lock.get("added", []) if e["version"] != version] + [
+        {"version": version, "commit": full, "links_sha256": hashlib.sha256(links).hexdigest(), "rows": len(new),
+         "wellmann_keys": mapped}]
+    lock_path.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(new)} edition_of rows of {version} from {full[:12]} ({len(mapped)} Wellmann keys written as the "
+          f"corpus has them); {len(kept) - 1} rows of the other editions kept as vendored")
+
+
 def main(checkout, commit):
     full = subprocess.run(["git", "-C", checkout, "rev-parse", commit], check=True, capture_output=True,
                           text=True).stdout.strip()
@@ -95,7 +156,8 @@ def main(checkout, commit):
     rows, venenis = [], []
     for line in lines[1:]:
         cells = line.split("\t")
-        if cells[1] != "edition_of" or any(f".{v}:" in cells[0] for v in PRIVATE):
+        # by name: links.tsv has had link_id as its first column since the links got permanent identifiers
+        if cells[idx[1]] != "edition_of" or any(f".{v}:" in cells[idx[0]] for v in PRIVATE):
             continue
         target = cells[idx[2]]
         if target.startswith(VENENIS):        # Mattioli's Book 6 -> the treatises on poisons
@@ -125,4 +187,7 @@ def main(checkout, commit):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    if len(sys.argv) == 5 and sys.argv[3] == "--only":
+        add_edition(sys.argv[1], sys.argv[2], sys.argv[4])
+    else:
+        main(*sys.argv[1:])
