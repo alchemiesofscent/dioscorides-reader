@@ -80,6 +80,8 @@ text are the same; only the arrangement changes.
 - **Bottom bar.** ☰ opens the menu; ← and → step chapters; the chapter number opens the
   contents; **Facsimile** lays the page image over the text, and the arrows then turn its
   pages instead.
+- **Page bar.** Under the page image (at every width): ‹ and › turn through the book's pages, the
+  chapter's pages are buttons, and `[` / `]` turn pages from the keyboard.
 - **Menu.** Both edition pickers, Pages (Sprengel page view), Lineation, Page furniture and
   Reading settings.
 - **Contents.** A drawer with a filter for chapter numbers and titles (accents ignored).

@@ -779,6 +779,46 @@
     }
   }
 
+  // The page bar under the image: ‹ › step through every page of the book (crossing chapter ends); the
+  // pages of the chapter on the left are buttons. [ and ] do the same as ‹ and ›.
+  let facsShown = null;   // { page, edition } of the page in the panel
+  function facsStep(delta) {
+    if (!facsShown || facsShown.edition !== state.edL) {
+      const pages = paneL._chapter?.pages || [];
+      if (pages.length) openFacs(pages[delta > 0 ? 0 : pages.length - 1], state.edL);
+      return;
+    }
+    const page = facsPages[facsIndex + delta];
+    if (page) openFacs(page, state.edL);
+  }
+  function renderFacsPager() {
+    const pager = $("#facsPager");
+    if (!facsShown) { pager.hidden = true; return; }
+    pager.hidden = false;
+    const { page, edition } = facsShown;
+    const own = edition === state.edL && facsIndex >= 0;
+    $("#facsPrev").disabled = !own ? !(paneL._chapter?.pages || []).length : facsIndex <= 0;
+    $("#facsNext").disabled = !own ? !(paneL._chapter?.pages || []).length : facsIndex >= facsPages.length - 1;
+    $("#facsAt").textContent = `p. ${page.n}`;
+    const box = $("#facsChapterPages");
+    box.textContent = "";
+    const pane = edition === state.edL ? paneL : paneR;
+    const pages = (pane._chapter?.pages || []).filter((p, k, all) => all.findIndex(q => q.n === p.n) === k);
+    if (pages.length > 1) {
+      const label = document.createElement("span");
+      label.className = "label"; label.textContent = "This chapter:";
+      box.append(label);
+      for (const p of pages) {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = p.n;
+        b.setAttribute("aria-label", `Page ${p.n}`);
+        if (p.n === page.n) b.setAttribute("aria-current", "page");
+        b.addEventListener("click", () => openFacs(p, edition));
+        box.append(b);
+      }
+    }
+  }
+
   function setFacsVisible(visible) {
     $("#facs").hidden = !visible;
     $("#toggleFacs").classList.toggle("active", visible);
@@ -790,6 +830,8 @@
       $("#facsRights").textContent = "";
       $("#facsDirect").hidden = true;
       facsIndex = -1;
+      facsShown = null;
+      renderFacsPager();
     }
     syncFacsNavigation();
   }
@@ -801,7 +843,9 @@
     $("#facsRights").textContent = ed.facs_note || (rights?.entries || [])
       .filter(entry => entry.label === "Recorded rights statement")
       .map(entry => entry.text).join(" ");
-    facsIndex = facsPages.findIndex(p => p.n === page.n);
+    facsIndex = edition === state.edL ? facsPages.findIndex(p => p.n === page.n) : -1;
+    facsShown = { page, edition };
+    renderFacsPager();
     syncFacsNavigation();
     if (!page.facs) {
       if (osd) osd.close();
@@ -829,6 +873,11 @@
     // In the compact layout an open drawer keeps the arrows for itself.
     if (compact.matches && (!toc.classList.contains("hidden") || $("#readerMenu")?.hidden === false)) return;
     if (event.target.matches("input, select, textarea")) return;
+    if (!$("#facs").hidden && ["[", "]"].includes(event.key)) {
+      event.preventDefault();
+      facsStep(event.key === "[" ? -1 : 1);
+      return;
+    }
     if (facsCoversText() && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
       event.preventDefault();
       const page = facsPages[facsIndex + (event.key === "ArrowLeft" ? -1 : 1)];
@@ -866,6 +915,8 @@
     document.addEventListener("keydown", handleKeydown);
     document.addEventListener("click", e => { if (!e.target.closest("#popover, a.fnref, span.app")) hidePopover(false); });
     compact.addEventListener("change", syncFacsNavigation);
+    $("#facsPrev").addEventListener("click", () => facsStep(-1));
+    $("#facsNext").addEventListener("click", () => facsStep(1));
     $("#toggleToc").addEventListener("click", (e) => {
       toc.classList.toggle("hidden");
       e.currentTarget.classList.toggle("active", !toc.classList.contains("hidden"));

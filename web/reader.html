@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dioscorides — parallel reader</title>
-<link rel="stylesheet" href="reader.css?v=0.13.1-alpha">
+<link rel="stylesheet" href="reader.css?v=0.14.0-alpha">
 <meta name="theme-color" content="#faf8f2">
-<link rel="stylesheet" href="mobile.css?v=0.13.1-alpha">
+<link rel="stylesheet" href="mobile.css?v=0.14.0-alpha">
 </head>
 <body>
 <a class="skip-reader" href="#paneL">Skip to text</a>
@@ -62,6 +62,12 @@
   </main>
   <aside id="facs" hidden aria-label="Facsimile">
     <div id="osd"></div>
+    <nav id="facsPager" class="facs-pager" aria-label="Pages" hidden>
+      <button type="button" id="facsPrev" aria-label="Previous page" title="Previous page ([)">‹</button>
+      <span id="facsAt" aria-live="polite"></span>
+      <span id="facsChapterPages"></span>
+      <button type="button" id="facsNext" aria-label="Next page" title="Next page (])">›</button>
+    </nav>
     <div class="facs-caption"><span id="facsLabel"></span><span id="facsRights"></span><a id="facsDirect" href="#" target="_blank" rel="noopener" hidden>open image</a></div>
   </aside>
 </div>
@@ -81,7 +87,7 @@
 <div id="popover" hidden role="dialog" aria-label="Note"></div>
 
 <script src="vendor/openseadragon/openseadragon.min.js"></script>
-<script src="mobile.js?v=0.13.1-alpha"></script>
-<script src="reader.js?v=0.13.1-alpha"></script>
+<script src="mobile.js?v=0.14.0-alpha"></script>
+<script src="reader.js?v=0.14.0-alpha"></script>
 </body>
 </html>

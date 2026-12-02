@@ -333,6 +333,23 @@ body.hide-chapter-numerals .chapter-head .tei-num-chapter { display: inline; }
   display: flex; justify-content: space-between; gap: 10px;
 }
 .facs-caption a { color: #9db8a3; }
+.facs-pager {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font: 12px var(--ui); color: #cfc7b4; background: #191712;
+  padding: 6px 10px; border-bottom: 1px solid #2e2a22;
+}
+.facs-pager[hidden] { display: none; }
+.facs-pager button {
+  font: inherit; color: #e8e2d2; background: #2a261f; border: 1px solid #3b362c;
+  border-radius: 3px; padding: 2px 9px; cursor: pointer; min-width: 2em;
+}
+.facs-pager button:hover:not(:disabled) { border-color: #9db8a3; }
+.facs-pager button:disabled { opacity: 0.35; cursor: default; }
+.facs-pager button[aria-current="page"] { background: #3d6b4f; border-color: #3d6b4f; color: #fff; }
+#facsAt { min-width: 4.5em; }
+#facsChapterPages { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; flex: 1; }
+#facsChapterPages:empty { display: none; }
+#facsChapterPages .label { color: #9a927f; margin-right: 2px; }
 .facs-msg {
   color: #cfc7b4; font: 13px var(--ui);
   padding: 18px; text-align: center;

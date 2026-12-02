@@ -8,6 +8,13 @@ shows it beside the reader version under **Reading settings**. Release tags
 While the reader is in alpha, a minor version (0.x.0) adds or reorganises how people read;
 a patch version (0.x.y) fixes behaviour without changing the layout.
 
+## 0.14.0-alpha — 2026-12-02
+
+- Page images: a page bar under the image. ‹ and › turn through every page of the book, past the end of the
+  chapter; the pages of the chapter on the left are buttons (shown when it has more than one), the page in view
+  marked. `[` and `]` do the same as ‹ and › while the image is open. Before, a chapter's second page could only be
+  reached through the page markers of **Pages**.
+
 ## 0.13.1-alpha — 2026-12-02
 
 - Dioscorides Longobardus: page images. They are another copy of the print than the one transcribed (JSTOR's,

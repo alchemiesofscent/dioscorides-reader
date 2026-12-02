@@ -113,6 +113,8 @@ body.night .endnotes li, body.night .chapter > .commentary, body.night .note-blo
   #osd, #osd .openseadragon-canvas { touch-action: none; }
   .facs-caption { min-height: 36px; padding: 6px 12px; background: var(--paper); color: var(--dim); font: 11px/1.5 var(--ui); }
   .facs-caption a { color: var(--leaf); }
+  .facs-pager { padding: 6px 12px; }
+  .facs-pager button { min-height: 32px; min-width: 2.6em; }
 
   /* Notes and apparatus open as a sheet above the bottom bar. */
   #popover {
