@@ -8,6 +8,14 @@ shows it beside the reader version under **Reading settings**. Release tags
 While the reader is in alpha, a minor version (0.x.0) adds or reorganises how people read;
 a patch version (0.x.y) fixes behaviour without changing the layout.
 
+## 0.13.1-alpha — 2026-12-02
+
+- Dioscorides Longobardus: page images. They are another copy of the print than the one transcribed (JSTOR's,
+  which is licensed and not published): the public-domain scans of *Romanische Forschungen* at the Internet Archive,
+  vols. 1, 13 and 14 from the University of Toronto, vols. 10 and 11 from the University of Michigan, scanned by
+  Google. Each page was found in them by its text, and every image was read again to check it shows that page. The
+  image panel says which copy it shows.
+
 ## 0.13.0-alpha — 2026-12-02
 
 - New edition: the Dioscorides Longobardus, the early medieval Latin translation in Munich, Clm 337, as printed by

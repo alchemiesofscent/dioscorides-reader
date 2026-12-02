@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from dioscorides_reader.render import (
-    ChapterRenderer, EDITIONS, Report, TEI, chapter_label, section_label,
+    ChapterRenderer, EDITIONS, Report, TEI, chapter_label, resolve_facs, section_label,
 )
 
 NS = TEI.strip("{}")
@@ -60,6 +60,30 @@ class LongobardusTest(unittest.TestCase):
         for n, label in (("einleitung", "Einleitung"), ("capitula", "Capitula"), ("explicit", "Explicit"),
                          ("anhang-2", "Anhang: II. Buch"), ("bononiensis", "Varianten des Codex Bononiensis")):
             self.assertEqual(section_label(CFG, "1", n, div, {}, Report()), label)
+
+    def test_page_images_are_the_public_scan_leaves(self) -> None:
+        def leaf(facs):
+            report = Report()
+            found = resolve_facs(CFG, facs, Path("x.xml"), report)
+            return (found["direct"].split("%2F")[-1].split("/")[0] if found else None), report.items
+
+        for facs, image in (("#scan-0002", "romanischeforsch01franuoft_0059.jp2"),   # RF 1, p. 49
+                            ("#scan-0042", "romanischeforsch01franuoft_0099.jp2"),   # the scan sets aside
+                            ("#scan-0043", "romanischeforsch01franuoft_0102.jp2"),   # its leaves 100 and 101
+                            ("#scan-0060", "romanischeforsc30wissgoog_0192.jp2"),    # RF 10.2, p. 181
+                            ("#scan-0128", "romanischeforsc30wissgoog_0382.jp2"),    # RF 10.3, p. 369
+                            ("#scan-0207", "romanischeforsc29wissgoog_0014.jp2"),    # RF 11.1, p. 1
+                            ("#scan-0329", "romanischeforsch13franuoft_0171.jp2"),   # RF 13.1, p. 161
+                            ("#scan-0448", "romanischeforsch14franuoft_0654.jp2")):  # RF 14.2, p. 636
+            self.assertEqual(leaf(facs), (image, []), facs)
+        found = resolve_facs(CFG, "#scan-0002", Path("x.xml"), Report())
+        self.assertEqual(found["kind"], "iiif")
+        self.assertTrue(found["info"].startswith("https://iiif.archive.org/image/iiif/3/romanischeforsch01franuoft%2F"))
+        # JSTOR's cover sheets are no printed page and have no image
+        for cover in ("#scan-0001", "#scan-0059", "#scan-0206", "#scan-0449", "scan-0002"):
+            image, items = leaf(cover)
+            self.assertIsNone(image, cover)
+            self.assertEqual(items[0][1], "unrecognized facs")
 
 
 if __name__ == "__main__":

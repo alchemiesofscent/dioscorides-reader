@@ -798,7 +798,7 @@
     const rights = ed.facs_mode === "site"
       ? (ed.credits?.sections || []).find(section => section.title === "Publication and rights")
       : null;
-    $("#facsRights").textContent = (rights?.entries || [])
+    $("#facsRights").textContent = ed.facs_note || (rights?.entries || [])
       .filter(entry => entry.label === "Recorded rights statement")
       .map(entry => entry.text).join(" ");
     facsIndex = facsPages.findIndex(p => p.n === page.n);

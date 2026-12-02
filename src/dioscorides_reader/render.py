@@ -181,8 +181,24 @@ EDITIONS = [
         "lang": "lat",
         "tei_path": "editions/dioscorides-longobardus/tei/dioscorides-longobardus.xml",
         "stream": {"type": "translation", "lang": "lat"},
-        # The page images are licensed JSTOR copies and are not published: page numbers only.
-        "facs": "none",
+        # The pages were transcribed from JSTOR's copies, which are licensed and not published; @facs names
+        # their leaves (#scan-NNNN). The images shown are the same printed pages in public-domain scans of the
+        # journal at the Internet Archive, found by text and checked by reading every image
+        # (edition-workbench, editions/dioscorides-longobardus/sources/public-scans.tsv and public_scans.py,
+        # commit c72b515c). Leaves run in step: (first leaf, last leaf, item, item leaf of the first).
+        "facs": "archive-runs",
+        "facs_runs": [
+            (2, 42, "romanischeforsch01franuoft", 59),      # RF 1 (1883), pp. 49-89
+            (43, 58, "romanischeforsch01franuoft", 102),    # pp. 90-105, after two leaves the scan sets aside
+            (60, 126, "romanischeforsc30wissgoog", 192),    # RF 10.2 (1899), pp. 181-247
+            (128, 205, "romanischeforsc30wissgoog", 382),   # RF 10.3 (1899), pp. 369-446
+            (207, 327, "romanischeforsc29wissgoog", 14),    # RF 11.1 (1901), pp. 1-121
+            (329, 411, "romanischeforsch13franuoft", 171),  # RF 13.1 (1902), pp. 161-243
+            (413, 448, "romanischeforsch14franuoft", 619),  # RF 14.2 (1903), pp. 601-636
+        ],
+        "facs_note": ("Page images: another copy of the print, scanned for the Internet Archive "
+                      "(vols. 1, 13 and 14 by the University of Toronto; vols. 10 and 11 from the University of "
+                      "Michigan, scanned by Google). The text was transcribed from JSTOR's copy."),
         "label_source": "head",
         "anchored_notes": True,
         # the editors' introductions, the manuscript's chapter lists, the letters to Areius, the
@@ -429,6 +445,17 @@ def resolve_facs(cfg: dict, facs: str, tei_path: Path, report: Report) -> dict |
             report.add(cfg["key"], "unrecognized facs", facs)
             return None
         return {"kind": "iiif", "info": f"{m.group(1)}/info.json", "direct": facs}
+    if mode == "archive-runs":
+        # @facs is a scan reference (#scan-NNNN) of the copy transcribed; the image is the same printed page
+        # in an Internet Archive scan, at the leaf counted along its run (cfg["facs_runs"])
+        m = re.fullmatch(r"#scan-(\d{4})", facs)
+        leaf = int(m.group(1)) if m else -1
+        for first, last, item, at in cfg["facs_runs"]:
+            if first <= leaf <= last:
+                n = at + leaf - first
+                return iiif3_archive(f"{item}/{item}_jp2.zip/{item}_jp2/{item}_{n:04d}.jp2")
+        report.add(cfg["key"], "unrecognized facs", facs)
+        return None
     if mode == "site":
         # @facs is a scan reference (#scan-NNNN); the image is published with the site
         m = re.fullmatch(r"#scan-(\d{4})", facs)
@@ -1497,6 +1524,7 @@ def build_edition(cfg: dict, table: dict, report: Report,
         "lang": cfg["lang"],
         "tei_path": cfg["tei_path"],
         "facs_mode": cfg["facs"],
+        **({"facs_note": cfg["facs_note"]} if cfg.get("facs_note") else {}),
         "credits": credits,
         "books": books_manifest,
     }
