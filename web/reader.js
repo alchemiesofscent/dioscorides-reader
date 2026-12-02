@@ -319,7 +319,7 @@
   // of the chapter). Words are found as the concordance counts them (tools/tokens.py): runs of letters and
   // digits in the chapter's running text, headings, labels, note marks and figures left out, a word broken
   // at a line end joined; form[n] is the n-th word of that form. Not found: the whole chapter is shown.
-  const SKIP = "h3, .chapter-head, .eol-hyphen, .block-label, .figure, a.fnref, sup, .note-inline, .tr-note, .fw, .milestone, .commentary, .endnotes";
+  const SKIP = "h3, .chapter-head, .eol-hyphen, .block-label, .figure, a.fnref, sup, .note-inline, .note-folio, .tr-note, .fw, .milestone, .commentary, .endnotes";
   const UNITS = { translation: ".dioscorides-text" };
   const formKey = (f) => f.normalize("NFC").replace(/[-‐᾿’ʼ'·\u00B2\u00B3\u00B9\u2070-\u209F]/g, "");
   const partSettingKey = "dioscorides-part-only-v1";

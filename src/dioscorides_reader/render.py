@@ -176,6 +176,25 @@ EDITIONS = [
         "concordance": "gunther1934",
     },
     {
+        "key": "dioscorides-longobardus",
+        "label": "Dioscorides Longobardus (Latin, Clm 337; ed. Hofmann, Auracher, Stadler 1883–1903)",
+        "lang": "lat",
+        "tei_path": "editions/dioscorides-longobardus/tei/dioscorides-longobardus.xml",
+        "stream": {"type": "translation", "lang": "lat"},
+        # The page images are licensed JSTOR copies and are not published: page numbers only.
+        "facs": "none",
+        "label_source": "head",
+        "anchored_notes": True,
+        # the editors' introductions, the manuscript's chapter lists, the letters to Areius, the
+        # explicits, Stadler's appendix and the word index are sections
+        "section_routes": True,
+        # glosses printed in the margin are shown in place, bracketed
+        "marginal_notes": True,
+        # a chapter's label is its numeral and title, without footnote marks and folio references
+        "label_without_marks": True,
+        "concordance": "dioscorides-longobardus",
+    },
+    {
         # Not in the corpus bundle: a TLG text, read from a local corpora checkout in a private build only
         # (venenis.py). Mattioli's Book 6 pairs with it through the concordance's rows to tlg1118.
         "key": "tlg1118",
@@ -227,7 +246,12 @@ def normalize_reading_label(value: str) -> str:
 SECTION_LABELS = {"praef": "Praefatio", "titulus": "Titulus", "dedicatio": "Dedicatio",
                   "praefatio": "Praefatio", "privilegia": "Privilegia",
                   "typographus": "Typographus lectori", "errata": "Errata", "index": "Index",
-                  "matter": "Front matter"}
+                  "matter": "Front matter",
+                  # Dioscorides Longobardus: the editors' German matter and the manuscript's own parts
+                  "einleitung": "Einleitung", "capitula": "Capitula", "explicit": "Explicit",
+                  "nachwort": "Nachwort", "anhang-2": "Anhang: II. Buch", "anhang-3": "Anhang: III. Buch",
+                  "bononiensis": "Varianten des Codex Bononiensis", "corrigenda": "Corrigenda",
+                  "nachtraege": "Nachträge", "wortindex": "Wortindex"}
 SECTION_LABELS_ENG = {"praef": "Preface", "titulus": "Title page", "dedicatio": "Dedication",
                       "praefatio": "Preface", "privilegia": "Privileges",
                       "typographus": "The printer to the reader", "errata": "Errata", "index": "Index",
@@ -248,8 +272,12 @@ def section_label(cfg: dict, book_n: str, n: str, div: ET.Element, table: dict, 
     return n
 
 
-def element_reading_text(el: ET.Element) -> str:
-    """Extract reading text while respecting TEI ``lb/@break`` semantics."""
+def element_reading_text(el: ET.Element, without_marks: bool = False) -> str:
+    """Extract reading text while respecting TEI ``lb/@break`` semantics.
+
+    ``without_marks`` leaves out what is printed beside or after the words of a title: footnote
+    marks, folio references and notes (a label in a chapter list, not the printed head).
+    """
     parts: list[str] = []
     trailing_hyphen = re.compile(
         rf"[{''.join(re.escape(char) for char in HYPHENS)}]\s*$"
@@ -267,6 +295,9 @@ def element_reading_text(el: ET.Element) -> str:
                     parts.append(" ")
             elif child.tag == f"{TEI}note" and child.get("type") == "translator":
                 pass                     # a translator's doubt is not part of the reading text
+            elif without_marks and (child.tag == f"{TEI}note" or (
+                    child.tag == f"{TEI}ref" and child.get("type") == "footnote-ref")):
+                pass
             elif child.tag == f"{TEI}figure":
                 pass                     # a woodcut's caption is not part of a heading's reading text
             elif child.tag == f"{TEI}fw":
@@ -783,6 +814,18 @@ class ChapterRenderer:
     def el_gap(self, el: ET.Element, out: list[str]) -> None:
         out.append('<span class="gap" title="illegible">[…]</span>')
 
+    def el_add(self, el: ET.Element, out: list[str]) -> None:
+        # letters the print sets above the line (Dioscorides Longobardus)
+        out.append(f'<span class="tei-add" data-place="{esc(el.get("place", ""))}">')
+        self.render_children(el, out)
+        out.append("</span>")
+
+    def el_g(self, el: ET.Element, out: list[str]) -> None:
+        # a printed sign (ϑ for the ti ligature, ζ for the uncia): part of the word it stands in
+        out.append('<span class="tei-g">')
+        self.render_children(el, out)
+        out.append("</span>")
+
     def el_cb(self, el: ET.Element, out: list[str]) -> None:
         out.append('<span class="cb"></span>')
 
@@ -860,7 +903,23 @@ class ChapterRenderer:
                 out.append(f'<span class="note-block" id="{esc(nid)}">{body}</span>')
         elif note_type == "siglorum":
             self._sigla(el, nid)
-        elif note_type in ("marginal", "lemma") and self.cfg.get("text_and_commentary"):
+        elif note_type in ("apparatus", "parallels"):
+            # the apparatus printed at the foot of a page, already sorted to its chapter: listed
+            # with the chapter's notes, under the page it stands on
+            inner: list[str] = []
+            self._render_children_isolated(el, inner)
+            page = self.pages[-1]["n"] if self.pages else ""
+            label = f"app. p. {page}" if page else "app."
+            key = nid or f"note-{self.cfg['key']}-{len(self.notes)}"
+            self.notes[key] = f'<span class="note-n">{esc(label)}</span> ' + "".join(inner).strip()
+            self.note_ids.append(key)
+        elif note_type == "folio":
+            # the manuscript's folio and column, printed in the margin or in the line
+            out.append(f'<span class="note-folio" data-place="{esc(el.get("place", ""))}">')
+            self._render_children_untracked(el, out)
+            out.append("</span>")
+        elif note_type in ("marginal", "lemma") and (self.cfg.get("text_and_commentary")
+                                                      or self.cfg.get("marginal_notes")):
             out.append(f'<span class="note-{note_type}">')
             self._render_children_untracked(el, out)
             out.append("</span>")
@@ -1218,7 +1277,7 @@ def chapter_label(cfg: dict, book_n: str, ch_n: str, div: ET.Element,
     if source == "head" or source.startswith("table:"):
         head = div.find(f"{TEI}head")
         if head is not None:
-            label = element_reading_text(head)
+            label = element_reading_text(head, bool(cfg.get("label_without_marks")))
             if label:
                 return label
     # deterministic fallback: first words of the chapter body (notes excluded)

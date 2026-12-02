@@ -4,7 +4,7 @@
   "commit": "e98f3721acf7f6e717683eab17e4f10b80b69629",
   "links_sha256": "b891e022f2e0f2b8e4b852b50f34d7a16a3fdc05fc479f3e47d47c4eb0f8b147",
   "vendored": "concordance/edition_of.tsv",
-  "rows": 4452,
+  "rows": 5322,
   "columns": [
     "urn_a",
     "relation",
@@ -18,10 +18,26 @@
   "excluded_versions": [
     "beck2020"
   ],
-  "edition_of_sha256": "2b04428c8ee80b091ad1fc6d6db5d82e802ee90ee783f2804f8e7f7e802a1c8a",
+  "edition_of_sha256": "a226b9963a4b75e00655f28017a4b3e7214c8a77d09f17dcd3b384ecd940a203",
   "tlg1118": {
     "vendored": "concordance/edition_of_tlg1118.tsv",
     "rows": 71,
     "sha256": "2b532abba9aeeec90f31cd262ce80398d22fa07628547517466bf59f39e55149"
-  }
+  },
+  "added": [
+    {
+      "version": "dioscorides-longobardus",
+      "commit": "32c3eea608c77778183b7c7c67d12a078e83d954",
+      "links_sha256": "f3d84c84baf5daa405d2ad9a567c5bf94dab884ddbb2dba3d660636b7f8c4b65",
+      "rows": 870,
+      "wellmann_keys": {
+        "1.pr": "1.praef",
+        "2.pr": "2.arg",
+        "3.pr": "3.arg",
+        "3.73": "3.73b",
+        "4.pr": "4.arg",
+        "5.pr": "5.arg"
+      }
+    }
+  ]
 }

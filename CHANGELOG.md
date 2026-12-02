@@ -8,8 +8,21 @@ shows it beside the reader version under **Reading settings**. Release tags
 While the reader is in alpha, a minor version (0.x.0) adds or reorganises how people read;
 a patch version (0.x.y) fixes behaviour without changing the layout.
 
-## Unreleased
+## 0.13.0-alpha — 2026-12-02
 
+- New edition: the Dioscorides Longobardus, the early medieval Latin translation in Munich, Clm 337, as printed by
+  Hofmann, Auracher and Stadler (*Romanische Forschungen* 1883–1903): Books I–V with the editors' introductions, the
+  manuscript's chapter lists, the appendices and the word index. It is a provisional machine transcription, not yet
+  read or accepted by a person. The apparatus at the foot of each page is listed with its chapter's notes; letters
+  printed above the line, the manuscript's folio references and its marginal glosses are shown in place. No page
+  images (the scans are licensed copies): page numbers only.
+- Its chapters pair with the other editions through Wellmann (870 proposed links from the concordance at 32c3eea;
+  one chapter, De cardamu agreste in Book IV, has no counterpart). The other editions' pairing is unchanged.
+- Corpus 66bb8b0e: adds the Longobardus, and Wellmann v7 (text/wellmann1906/v7) replaces v4: the project's own
+  transcription of the printed main text, the apparatus criticus re-anchored, a structured apparatus fontium; all
+  rights reserved pending the open-data office (releases up to v6.1 remain CC BY-SA). v7 is an interim (Sean,
+  2 December): the newest Wellmann is in the wellmann-edition repository and needs an adapter here first. v7 marks
+  36 readings as of low certainty; the reader does not show that mark yet.
 - Local private builds can opt into the D42 in-house English draft, visibly labeled as unreviewed. Public builds omit it and reject leaked identifiers or text.
 
 ## 0.12.0-alpha — 2026-10-25
