@@ -14,8 +14,10 @@ the Dioscorides editions part, with witness pages, in the September design
   identifications, translations, what counts as an ingredient, accepting a
   text) are his; agents prepare the evidence and a concrete proposal.
 - Work on `main`, one change per commit. Pull (with rebase) before starting and
-  before pushing, and end every session committed and pushed. No branches,
-  pull requests or worktrees: a session that starts on a branch brings its
+  before pushing, and end every session committed and pushed. No standing
+  branches or pull requests; a temporary git worktree on a short-lived branch
+  only when a second session must write here at the same time, removed when
+  that session ends (rule of 2026-12-05). A session that starts on a branch brings its
   commits onto `main` and deletes the branch, or says so when it cannot.
 - One writer per repository at a time.
 - Run this repository's checks before every commit. The commit message says
