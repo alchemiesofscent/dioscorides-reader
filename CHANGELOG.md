@@ -8,6 +8,15 @@ shows it beside the reader version under **Reading settings**. Release tags
 While the reader is in alpha, a minor version (0.x.0) adds or reorganises how people read;
 a patch version (0.x.y) fixes behaviour without changing the layout.
 
+## 0.15.0-alpha — 2026-12-11
+
+- Contents search by name, in any language. The field above the contents now finds a chapter not only by its number
+  and title in the edition on the left but by the title any other edition gives the same chapter: *Bärwurz*
+  (Berendes) finds Περὶ Μήου in Sprengel's Greek, *acorum* (Mattioli's ACORVM) finds Gunther's AKORON, *sweet flag*
+  finds the chapters Berendes's English renders so. Under a chapter found that way, the edition and the name that
+  matched. Chapters the left edition does not have are listed under **Not in …** and open with Wellmann on the left.
+  Latin u/v and i/j are treated alike. Before, the filter matched the left edition's own titles only.
+
 ## 0.14.0-alpha — 2026-12-02
 
 - Page images: a page bar under the image. ‹ and › turn through every page of the book, past the end of the

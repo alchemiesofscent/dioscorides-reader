@@ -143,22 +143,14 @@
     document.querySelector('#showComparison').disabled = !comparison;
     selectSide(document.body.classList.contains('mobile-comparison') && comparison);
     if (compact() && toc.classList.contains('hidden')) document.querySelector('#toggleToc').classList.remove('active');
-    const search = document.createElement('div'); search.className = 'contents-search';
-    const input = document.createElement('input'); input.type = 'search'; input.placeholder = 'Find a chapter…'; input.setAttribute('aria-label', 'Filter chapter titles or numbers');
-    search.append(input); toc.prepend(search);
-    const heading = document.createElement('div'); heading.className = 'drawer-heading';
-    const title = document.createElement('strong'); title.textContent = 'Contents';
-    const close = document.createElement('button'); close.className = 'btn'; close.textContent = '×'; close.setAttribute('aria-label', 'Close contents'); close.addEventListener('click', contentsClosed);
-    heading.append(title, close); search.prepend(heading);
-    input.addEventListener('input', () => {
-      const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
-      const q = normalize(input.value.trim());
-      for (const book of toc.querySelectorAll('.book')) {
-        let hits = 0;
-        for (const a of book.querySelectorAll('a')) { a.hidden = !normalize(a.textContent).includes(q); if (!a.hidden) hits++; }
-        book.hidden = !hits; if (q) book.open = !!hits;
-      }
-    });
+    // The contents search is reader.js's (buildToc); the drawer adds its heading and close button.
+    const search = toc.querySelector('.contents-search');
+    if (search && !search.querySelector('.drawer-heading')) {
+      const heading = document.createElement('div'); heading.className = 'drawer-heading';
+      const title = document.createElement('strong'); title.textContent = 'Contents';
+      const close = document.createElement('button'); close.className = 'btn'; close.textContent = '×'; close.setAttribute('aria-label', 'Close contents'); close.addEventListener('click', contentsClosed);
+      heading.append(title, close); search.prepend(heading);
+    }
   };
   let timer;
   for (const [pane, field] of [[paneL, 'left'], [paneR, 'right']]) {

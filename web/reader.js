@@ -239,6 +239,24 @@
   function buildToc() {
     toc.innerHTML = "";
     const ed = manifest.editions[state.edL];
+    // The search finds a chapter by its number or title, or by any name of its subject in another edition
+    // (web/headwords.js); the compact layout adds the drawer's heading (mobile.js).
+    const search = document.createElement("div");
+    search.className = "contents-search";
+    const input = document.createElement("input");
+    input.type = "search";
+    input.placeholder = "Find a chapter or name, any language…";
+    input.setAttribute("aria-label", "Find a chapter by number, title or a name in any language");
+    const status = document.createElement("p");
+    status.className = "contents-status";
+    status.setAttribute("role", "status");
+    search.appendChild(input);
+    search.appendChild(status);
+    toc.appendChild(search);
+    input.addEventListener("input", () => {
+      requestHeadwordNames();
+      filterToc(input.value);
+    });
     for (const book of ed.books) {
       const det = document.createElement("details");
       det.className = "book";
@@ -249,8 +267,14 @@
       for (const ch of book.chapters) {
         const a = document.createElement("a");
         a.href = `#/${state.edL}/${state.edR}/${book.n}.${ch.n}`;
+        a.dataset.key = `${book.n}.${ch.n}`;
         a.innerHTML = `<span class="n">${ch.n}</span><span class="t"></span>`;
-        a.querySelector(".t").textContent = ch.label || "";
+        const title = a.querySelector(".t");
+        title.textContent = ch.label || "";
+        const via = document.createElement("small");
+        via.className = "via";
+        via.hidden = true;
+        title.appendChild(via);
         if (book.n === state.book && ch.n === state.ch) {
           a.className = "current";
         }
@@ -258,8 +282,84 @@
       }
       toc.appendChild(det);
     }
+    const elsewhere = document.createElement("section");
+    elsewhere.className = "contents-elsewhere";
+    elsewhere.hidden = true;
+    toc.appendChild(elsewhere);
     const cur = toc.querySelector("a.current");
     if (cur) cur.scrollIntoView({ block: "center" });
+  }
+
+  // ---------- headword search ----------
+
+  let headwordNames = null, headwordIndex = null, namesRequested = false;
+
+  function headwords() {
+    if (!headwordIndex) headwordIndex = window.DioscoridesHeadwords.headwordIndex(manifest, headwordNames);
+    return headwordIndex;
+  }
+
+  // The concordance's names (data/headword-names.json) are fetched at the first search; a build without
+  // them searches the editions' own titles.
+  function requestHeadwordNames() {
+    if (namesRequested) return;
+    namesRequested = true;
+    fetch(`${DATA}/headword-names.json`).then((r) => (r.ok ? r.json() : null)).then((data) => {
+      if (!data || data.schema !== "dioscorides-reader-names/1") return;
+      headwordNames = data;
+      headwordIndex = null;
+      const input = toc.querySelector(".contents-search input");
+      if (input && input.value.trim()) filterToc(input.value);
+    }).catch(() => {});
+  }
+
+  function filterToc(query) {
+    const H = window.DioscoridesHeadwords;
+    const found = H ? H.searchChapters(headwords(), manifest, state.edL, query) : null;
+    let shown = 0;
+    for (const det of toc.querySelectorAll(".book")) {
+      let hits = 0;
+      for (const a of det.querySelectorAll("a")) {
+        const match = !found || found.chapters.has(a.dataset.key);
+        const via = found && found.chapters.get(a.dataset.key);
+        a.hidden = !match;
+        const hint = a.querySelector(".via");
+        hint.hidden = !via;
+        hint.textContent = via ? H.viaText(via, query) : "";
+        if (match) hits++;
+      }
+      det.hidden = !hits;
+      if (found) det.open = !!hits;
+      shown += hits;
+    }
+    const elsewhere = toc.querySelector(".contents-elsewhere");
+    elsewhere.innerHTML = "";
+    elsewhere.hidden = !found || !found.elsewhere.length;
+    if (found && found.elsewhere.length) {
+      const heading = document.createElement("h3");
+      heading.textContent = `Not in ${H.sourceLabel(manifest.editions[state.edL].label)}`;
+      elsewhere.appendChild(heading);
+      // Wellmann on the left; the comparison edition stays on the right.
+      const right = state.edR === "wellmann1906" ? state.edL : state.edR;
+      for (const item of found.elsewhere) {
+        const a = document.createElement("a");
+        a.href = `#/wellmann1906/${right}/${item.book}.${item.ch}`;
+        a.innerHTML = `<span class="n"></span><span class="t"></span>`;
+        a.querySelector(".n").textContent = `${item.book}.${item.ch}`;
+        const title = a.querySelector(".t");
+        title.textContent = `Wellmann · ${item.label}`;
+        const hint = document.createElement("small");
+        hint.className = "via";
+        hint.textContent = H.viaText(item.via, query);
+        title.appendChild(hint);
+        elsewhere.appendChild(a);
+      }
+    }
+    const status = toc.querySelector(".contents-status");
+    const more = found ? found.elsewhere.length : 0;
+    status.textContent = !found ? "" : shown + more
+      ? `${shown} chapter${shown === 1 ? "" : "s"}${more ? `, ${more} more in Wellmann` : ""}`
+      : "No chapter or name matches";
   }
 
   function renderCredits(pane, edition, metadata) {

@@ -18,6 +18,12 @@
 .contents-search { position: sticky; top: 0; z-index: 1; padding: 10px 14px; background: var(--paper-deep); }
 .contents-search .drawer-heading { display: none; }
 .contents-search input { width: 100%; padding: 6px 8px; font: 13px var(--ui); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); color: var(--ink); }
+.contents-status { margin: 4px 0 0; font: 11.5px var(--ui); color: var(--dim); }
+.contents-status:empty { display: none; }
+#toc .via { display: block; font: 11px var(--ui); color: var(--dim); }
+#toc .via[hidden], .contents-elsewhere[hidden] { display: none; }
+.contents-elsewhere { margin-top: 10px; padding-bottom: 10px; border-top: 1px solid var(--rule); }
+.contents-elsewhere h3 { margin: 0; padding: 9px 14px 5px; font: 12px var(--ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--leaf); }
 #toc a[hidden], #toc .book[hidden] { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

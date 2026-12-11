@@ -160,6 +160,18 @@ async function main() {
     await evaluate("document.querySelector('#closeMenu').click()");
     await evaluate("document.querySelector('#where').click()");
     assert.equal(await evaluate("!document.querySelector('#toc').classList.contains('hidden') && !!document.querySelector('.contents-search input')"), true);
+    // The contents search finds a chapter of the Greek by a name another edition gives it (Berendes's German).
+    if (await evaluate("fetch('data/manifest.json').then(r => r.json()).then(m => !!m.editions.berendes1902)")) {
+      await evaluate(`(() => {
+        const input = document.querySelector('.contents-search input');
+        input.value = 'Bärwurz'; input.dispatchEvent(new Event('input'));
+      })()`);
+      assert.deepEqual(await evaluate("[...document.querySelectorAll('#toc .book a:not([hidden])')].map(a => a.dataset.key)"), ["1.3"]);
+      assert.match(await evaluate("document.querySelector('#toc a[data-key=\"1.3\"] .via').textContent"), /^Berendes 1902 \(German\) · .*Bärwurz/);
+      assert.match(await evaluate("document.querySelector('.contents-status').textContent"), /^1 chapter\b/);
+      const searchShot = await rpc("Page.captureScreenshot", { format: "png" });
+      fs.writeFileSync(path.join(output, "contents-search.png"), Buffer.from(searchShot.data, "base64"));
+    }
     await evaluate("document.querySelector('#drawerBackdrop').click()");
     await evaluate("document.querySelector('#toggleComparison').click()");
     assert.equal(await evaluate("getComputedStyle(document.querySelector('#paneL')).display === 'none' && getComputedStyle(document.querySelector('#paneR')).display !== 'none'"), true);

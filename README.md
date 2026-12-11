@@ -84,7 +84,7 @@ text are the same; only the arrangement changes.
   chapter's pages are buttons, and `[` / `]` turn pages from the keyboard.
 - **Menu.** Both edition pickers, Pages (Sprengel page view), Lineation, Page furniture and
   Reading settings.
-- **Contents.** A drawer with a filter for chapter numbers and titles (accents ignored).
+- **Contents.** A drawer with the contents search (below).
 - **Notes and apparatus** open as a sheet above the bottom bar.
 
 **Reading settings** (text size, night theme) exist at every width. They and the last
@@ -92,6 +92,16 @@ position (route and scroll) are saved in the browser's local storage on that dev
 under `dioscorides-mobile-v1`; nothing is sent anywhere. Without a chosen size, the text is
 16px on desktop and 21px in the compact layout. The panel also shows the reader version and
 the corpus bundle the site was built from, which is what to quote when reporting a problem.
+
+**Contents search.** The field above the contents (at every width) finds a chapter of the left
+edition by its number or title, or by a name any other edition gives the same subject, in any
+language: the chapter titles of every edition in the build, joined through the concordance's
+Wellmann pairing (Wellmann is its own pivot). Accents, case, final sigma and the Latin u/v and
+i/j are ignored, so *acorum* finds Mattioli's ACORVM and *Bärwurz* finds Περὶ Μήου in the Greek.
+A chapter found through another edition shows that edition and the name under its title. Wellmann
+chapters that a name matches but the left edition lacks are listed under **Not in …** and open
+with Wellmann on the left. `web/headwords.js` holds the search (the model is editions-reader's
+headword search); `tests/headwords.cjs` tests it.
 
 `web/mobile.css` holds the compact layout and the desktop arrangement of the shared top-bar
 markup; `web/mobile.js` runs before `web/reader.js` and handles preferences, drawers and the
