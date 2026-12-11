@@ -188,6 +188,14 @@ def compile_bundle(bundle_path: Path, output: Path, lock: Path | None = None,
                     "producer_commit": bundle.manifest["producer_commit"], "editions": editions,
                     "pairing": "through Wellmann where an edition has concordance rows (edition_of), "
                                "else by identical chapter key"}
+        # The contents search's names from the concordance (web/headwords.js), keyed by Wellmann chapter.
+        wellmann_keys = ({f"{book['n']}.{chapter['n']}" for book in editions["wellmann1906"]["books"]
+                          for chapter in book["chapters"]} if "wellmann1906" in editions else None)
+        names = concordance.load_names(exclude=tuple(exclude), wellmann=wellmann_keys)
+        if names:
+            (data / "headword-names.json").write_text(
+                json.dumps(names, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+            manifest["headword_names"] = {"file": "headword-names.json", **names["source"]}
         (data / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n",
                                             encoding="utf-8")
         report.write(data / "REPORT.md")

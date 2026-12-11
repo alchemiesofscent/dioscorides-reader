@@ -161,6 +161,47 @@ def venenis_pairing(edition: dict, pairings: dict | None) -> dict:
             "target": True, "status": "checked" if statuses == {"checked"} else "proposed"}
 
 
+# The names for the contents search (concordance/edition_names.tsv, the lock's "names"; scripts/vendor_concordance.py
+# --names): how the reader names their editions and languages. The concordance's Greek names are transliterated.
+NAME_EDITIONS = {
+    "ruel1516": "Ruel 1516", "barbaro1530": "Barbaro 1530", "mattioli1554": "Mattioli 1554", "laguna1555": "Laguna 1555",
+    "lusitanus1557": "Lusitanus 1557", "desmoulins1572": "Des Moulins 1572", "saracenus1598": "Saracenus 1598",
+    "sprengel1829": "Sprengel 1829", "sprengel1830": "Sprengel 1830", "berendes1902": "Berendes 1902",
+    "gunther1934": "Gunther 1934", "wellmann1906": "Wellmann 1906",
+}
+NAME_LANGUAGES = {"grc": "Greek, transliterated", "lat": "Latin", "deu": "German", "eng": "English",
+                  "fra": "French", "spa": "Spanish", "ita": "Italian"}
+
+
+def load_names(lock_path: Path = LOCK, exclude: tuple[str, ...] = (), wellmann: set[str] | None = None) -> dict | None:
+    """data/headword-names.json from the vendored names, checked against their lock entry; None when none are
+    vendored. exclude: editions whose names stay out (a stream excluded from the build). wellmann: the Wellmann
+    chapters of the build; a name of any other chapter is refused, so that no name is lost unseen."""
+    if not lock_path.exists():
+        return None
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    entry = lock.get("names")
+    if not entry:
+        return None
+    rows = vendored(lock_path, entry["vendored"], entry["sha256"], entry["rows"])
+    names: dict[str, list] = {}
+    for row in rows:
+        edition = row["edition"]
+        # an in-copyright edition's names are never vendored (beck2020): one here is refused, not skipped
+        if edition != "aos" and (edition not in NAME_EDITIONS or edition in entry.get("excluded_versions", [])):
+            raise ValueError(f"Vendored name of an edition the reader cannot name: {edition}")
+        if edition in exclude:
+            continue
+        if wellmann is not None and row["wellmann"] not in wellmann:
+            raise ValueError(f"Vendored name of a chapter Wellmann does not have here: {row['wellmann']} {row['name']}")
+        names.setdefault(row["wellmann"], []).append([row["name"], edition, row["language"], row["kind"]])
+    used = {cells[1] for rows in names.values() for cells in rows}
+    return {"schema": "dioscorides-reader-names/1",
+            "source": {"repository": lock["repository"], "commit": entry["commit"]},
+            "editions": {key: label for key, label in NAME_EDITIONS.items() if key in used},
+            "languages": NAME_LANGUAGES, "names": names}
+
+
 def pairing_for(config: dict, table: dict | None) -> dict | None:
     """The manifest's pairing record for one reader stream, or None (identical keys)."""
     version = config.get("concordance")

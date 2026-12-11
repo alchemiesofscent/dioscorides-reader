@@ -39,5 +39,22 @@
         "5.pr": "5.arg"
       }
     }
-  ]
+  ],
+  "names": {
+    "vendored": "concordance/edition_names.tsv",
+    "commit": "bcb804b871021db225bdcfc98f6e64384fe8830c",
+    "source_sha256": "09ea38b1367c070f43b1d8878442e915257e27b1edcf22dec6461bec9278032c",
+    "rows": 18137,
+    "sha256": "049c2e94a51a43c52e0fa424e2c06b9c56c56b70a49b3d8c96e8a9cd54c6bb14",
+    "columns": [
+      "wellmann",
+      "edition",
+      "language",
+      "name",
+      "kind"
+    ],
+    "excluded_versions": [
+      "beck2020"
+    ]
+  }
 }

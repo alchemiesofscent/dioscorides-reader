@@ -61,10 +61,11 @@
       }
     }
     if (extra && extra.names) {
-      const editions = extra.editions || {};
+      const editions = extra.editions || {}, languages = extra.languages || {};
       for (const [w, rows] of Object.entries(extra.names)) {
-        for (const [name, edition, , kind] of rows) {
-          const base = edition === "aos" ? "AoS name (proposed)" : (editions[edition] || edition);
+        for (const [name, edition, lang, kind] of rows) {
+          const base = edition === "aos" ? "AoS name (proposed)"
+            : `${editions[edition] || edition}${languages[lang] ? ` (${languages[lang]})` : ""}`;
           add(w, { name, folded: fold(name), source: kind === "index name" ? `${base}, index` : base, edition });
         }
       }

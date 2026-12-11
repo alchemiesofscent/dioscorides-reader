@@ -302,9 +302,9 @@
   // The concordance's names (data/headword-names.json) are fetched at the first search; a build without
   // them searches the editions' own titles.
   function requestHeadwordNames() {
-    if (namesRequested) return;
+    if (namesRequested || !manifest.headword_names) return;
     namesRequested = true;
-    fetch(`${DATA}/headword-names.json`).then((r) => (r.ok ? r.json() : null)).then((data) => {
+    fetch(`${DATA}/${manifest.headword_names.file}`).then((r) => (r.ok ? r.json() : null)).then((data) => {
       if (!data || data.schema !== "dioscorides-reader-names/1") return;
       headwordNames = data;
       headwordIndex = null;
@@ -357,9 +357,8 @@
     }
     const status = toc.querySelector(".contents-status");
     const more = found ? found.elsewhere.length : 0;
-    status.textContent = !found ? "" : shown + more
-      ? `${shown} chapter${shown === 1 ? "" : "s"}${more ? `, ${more} more in Wellmann` : ""}`
-      : "No chapter or name matches";
+    const counts = [shown ? `${shown} chapter${shown === 1 ? "" : "s"}` : "", more ? `${more} ${shown ? "more " : ""}in Wellmann` : ""];
+    status.textContent = !found ? "" : counts.filter(Boolean).join(", ") || "No chapter or name matches";
   }
 
   function renderCredits(pane, edition, metadata) {

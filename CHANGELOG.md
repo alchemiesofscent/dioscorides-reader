@@ -16,6 +16,10 @@ a patch version (0.x.y) fixes behaviour without changing the layout.
   finds the chapters Berendes's English renders so. Under a chapter found that way, the edition and the name that
   matched. Chapters the left edition does not have are listed under **Not in …** and open with Wellmann on the left.
   Latin u/v and i/j are treated alike. Before, the filter matched the left edition's own titles only.
+- The search also knows the names the concordance gathers from twelve editions' chapter titles, printed synonyms and
+  indexes, including editions the reader does not show: *flambe* (Des Moulins's French), *Gilge* (Berendes's index),
+  *enula campana* (Lusitanus's Italian), and transliterated Greek such as *akoron*. It also knows the project's own
+  names of the substances, marked "AoS name (proposed)": *yellow flag*, *myrrh*. Beck 2020's names are not included.
 
 ## 0.14.0-alpha — 2026-12-02
 

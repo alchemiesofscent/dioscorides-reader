@@ -27,8 +27,21 @@ one the concordance now pins: the two key the book prefaces and one chapter diff
 rows are written with the keys of the corpus's Wellmann, since the reader pairs chapters by them. Only links to
 whole Wellmann chapters can be added this way: the word offsets of a part are counted in the concordance's
 Wellmann text, so an edition with such links has to wait for a full vendoring against a matching corpus.
+
+    python scripts/vendor_concordance.py CONCORDANCE_CHECKOUT COMMIT --names
+
+--names vendors the names for the contents search from tables/edition_names.tsv at COMMIT into
+concordance/edition_names.tsv (the lock's "names"), and leaves the edition_of rows as they are. Each row is a name an
+edition gives a Wellmann chapter (wellmann, edition, language, name, kind: chapter title, synonym printed with it,
+index name), without the rows of in-copyright editions (PRIVATE) and without the concordance's sources, statuses and
+full titles. The project's own name of the chapter's substance, its group label ("akoron (Yellow flag)"), is added once
+per chapter as edition "aos", kind "group label" (Sean, 2026-12-11: titles, printed names and the group labels). Its
+Wellmann keys are written as the corpus has them (READER_KEYS), as --only writes them. A full vendoring also vendors
+the names when COMMIT has the table, with the concordance's keys.
 """
+import csv
 import hashlib
+import io
 import json
 import subprocess
 import sys
@@ -45,6 +58,9 @@ LEAD = 3
 # corpus.lock.json (edition-workbench's Wellmann): the prefaces, and the pyrethron chapter, which the corpus
 # numbers 3.73b beside a 3.73a. Every other chapter key is the same in both (compared 2026-12-02).
 READER_KEYS = {"1.pr": "1.praef", "2.pr": "2.arg", "3.pr": "3.arg", "4.pr": "4.arg", "5.pr": "5.arg", "3.73": "3.73b"}
+NAMES_TABLE = "tables/edition_names.tsv"
+NAMES = "concordance/edition_names.tsv"
+NAME_COLUMNS = ("wellmann", "edition", "language", "name", "kind")
 
 
 def text_id(S, urn):
@@ -138,6 +154,52 @@ def add_edition(checkout, commit, version):
           f"corpus has them); {len(kept) - 1} rows of the other editions kept as vendored")
 
 
+def name_rows(table, keys):
+    """The vendored rows of tables/edition_names.tsv (see --names above), sorted; keys maps the concordance's
+    Wellmann keys to the corpus's."""
+    rows = set()
+    for row in csv.DictReader(io.StringIO(table), delimiter="\t", quoting=csv.QUOTE_NONE):
+        if row["edition"] in PRIVATE:
+            continue
+        wellmann = keys.get(row["wellmann"], row["wellmann"])
+        for cells in ((wellmann, row["edition"], row["language"], row["name"].strip(), row["kind"]),
+                      (wellmann, "aos", "", row["group_label"].strip(), "group label")):
+            if cells[3]:
+                if any("\t" in c or "\n" in c for c in cells):
+                    sys.exit(f"a tab or line break in a name of {wellmann}: {cells[3]!r}")
+                rows.add(cells)
+    return sorted(rows)
+
+
+def names_lock(checkout, full, keys):
+    """Write concordance/edition_names.tsv from COMMIT's table; its lock entry, or None when COMMIT has no table."""
+    shown = subprocess.run(["git", "-C", checkout, "show", f"{full}:{NAMES_TABLE}"], capture_output=True)
+    if shown.returncode:
+        return None
+    rows = name_rows(shown.stdout.decode("utf-8"), keys)
+    data = ("\t".join(NAME_COLUMNS) + "\n" + "".join("\t".join(r) + "\n" for r in rows)).encode("utf-8")
+    path = ROOT / NAMES
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(data)
+    return {"vendored": NAMES, "commit": full, "source_sha256": hashlib.sha256(shown.stdout).hexdigest(),
+            "rows": len(rows), "sha256": hashlib.sha256(data).hexdigest(), "columns": list(NAME_COLUMNS),
+            "excluded_versions": list(PRIVATE)}
+
+
+def add_names(checkout, commit):
+    """--names: the names from COMMIT beside the edition_of rows already vendored."""
+    full = subprocess.run(["git", "-C", checkout, "rev-parse", commit], check=True, capture_output=True,
+                          text=True).stdout.strip()
+    lock_path = ROOT / "concordance.lock.json"
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    entry = names_lock(checkout, full, READER_KEYS)
+    if entry is None:
+        sys.exit(f"no {NAMES_TABLE} at {full[:12]}")
+    lock["names"] = entry
+    lock_path.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
+    print(f"{entry['rows']} names from {full[:12]} ({', '.join(PRIVATE)} left out)")
+
+
 def main(checkout, commit):
     full = subprocess.run(["git", "-C", checkout, "rev-parse", commit], check=True, capture_output=True,
                           text=True).stdout.strip()
@@ -182,6 +244,8 @@ def main(checkout, commit):
             "edition_of_sha256": hashlib.sha256(data).hexdigest(),
             "tlg1118": {"vendored": "concordance/edition_of_tlg1118.tsv", "rows": len(venenis),
                         "sha256": hashlib.sha256(vdata).hexdigest()}}
+    if names := names_lock(checkout, full, {}):
+        lock["names"] = names
     (ROOT / "concordance.lock.json").write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
     print(f"{len(rows)} edition_of rows and {len(venenis)} to the treatises on poisons from {full[:12]}")
 
@@ -189,5 +253,7 @@ def main(checkout, commit):
 if __name__ == "__main__":
     if len(sys.argv) == 5 and sys.argv[3] == "--only":
         add_edition(sys.argv[1], sys.argv[2], sys.argv[4])
+    elif len(sys.argv) == 4 and sys.argv[3] == "--names":
+        add_names(sys.argv[1], sys.argv[2])
     else:
         main(*sys.argv[1:])

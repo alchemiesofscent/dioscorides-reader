@@ -96,12 +96,25 @@ the corpus bundle the site was built from, which is what to quote when reporting
 **Contents search.** The field above the contents (at every width) finds a chapter of the left
 edition by its number or title, or by a name any other edition gives the same subject, in any
 language: the chapter titles of every edition in the build, joined through the concordance's
-Wellmann pairing (Wellmann is its own pivot). Accents, case, final sigma and the Latin u/v and
-i/j are ignored, so *acorum* finds Mattioli's ACORVM and *Bärwurz* finds Περὶ Μήου in the Greek.
-A chapter found through another edition shows that edition and the name under its title. Wellmann
-chapters that a name matches but the left edition lacks are listed under **Not in …** and open
-with Wellmann on the left. `web/headwords.js` holds the search (the model is editions-reader's
-headword search); `tests/headwords.cjs` tests it.
+Wellmann pairing (Wellmann is its own pivot), and the names in the concordance's
+`tables/edition_names.tsv`. Those are the chapter titles, synonyms printed with them and index
+names of twelve editions, among them six the reader does not show (Ruel, Barbaro, Laguna,
+Lusitanus, Des Moulins, Saracenus), with Greek transliterated. They also include the project's
+own name of each chapter's substance, its group label, shown as "AoS name (proposed)". Accents,
+case, final sigma and the Latin u/v and i/j are ignored, so *acorum* finds Mattioli's ACORVM and
+*Bärwurz* finds Περὶ Μήου in the Greek. A chapter found through another edition shows that
+edition and the name under its title. Wellmann chapters that a name matches but the left edition
+lacks are listed under **Not in …** and open with Wellmann on the left. `web/headwords.js` holds
+the search (the model is editions-reader's headword search); `tests/headwords.cjs` tests it.
+
+The names are vendored from the private concordance like its `edition_of` rows:
+`python scripts/vendor_concordance.py CONCORDANCE_CHECKOUT COMMIT --names` writes
+`concordance/edition_names.tsv`, which `concordance.lock.json` binds under `"names"` (commit,
+sha256, rows). Only the name, its edition, language and kind and the Wellmann chapter are kept,
+not the concordance's sources, statuses or full titles. Beck 2020's names are left out (Sean,
+2026-12-11: titles, printed names and the group labels). The build writes them, keyed by Wellmann
+chapter, to `data/headword-names.json`, which the reader fetches at the first search. It refuses
+a name of a chapter its Wellmann does not have and any name of an in-copyright edition.
 
 `web/mobile.css` holds the compact layout and the desktop arrangement of the shared top-bar
 markup; `web/mobile.js` runs before `web/reader.js` and handles preferences, drawers and the

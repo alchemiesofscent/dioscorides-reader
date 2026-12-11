@@ -30,6 +30,7 @@ const MANIFEST = {
 const NAMES = {
   schema: "dioscorides-reader-names/1",
   editions: { berendes1902: "Berendes 1902", desmoulins1572: "Des Moulins 1572" },
+  languages: { deu: "German", fra: "French" },
   names: { "1.3": [["Gilge", "berendes1902", "deu", "index name"], ["meon (Baldmoney)", "aos", "", "group label"],
     ["De la Meon", "desmoulins1572", "fra", "chapter title"]] },
 };
@@ -99,11 +100,11 @@ test("front and back matter and recensions name no Wellmann chapter", () => {
 test("the concordance's names join the editions' titles", () => {
   const index = H.headwordIndex(MANIFEST, NAMES);
   const index_name = H.searchChapters(index, MANIFEST, "mattioli1554", "gilge");
-  assert.equal(H.viaText(index_name.chapters.get("1.3")), "Berendes 1902, index · Gilge");
+  assert.equal(H.viaText(index_name.chapters.get("1.3")), "Berendes 1902 (German), index · Gilge");
   const ours = H.searchChapters(index, MANIFEST, "mattioli1554", "baldmoney");
   assert.equal(H.viaText(ours.chapters.get("1.3")), "AoS name (proposed) · meon (Baldmoney)");
   const french = H.searchChapters(index, MANIFEST, "gunther1934", "de la meon");
-  assert.equal(french.elsewhere[0].via.source, "Des Moulins 1572");
+  assert.equal(french.elsewhere[0].via.source, "Des Moulins 1572 (French)");
   assert.equal(H.searchChapters(H.headwordIndex(MANIFEST), MANIFEST, "mattioli1554", "gilge").chapters.size, 0);
 });
 
