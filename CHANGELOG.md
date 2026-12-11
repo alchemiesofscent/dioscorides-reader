@@ -17,6 +17,9 @@ a patch version (0.x.y) fixes behaviour without changing the layout.
   has no polytonic letters, so accents came loose from their letters, most visibly in bold. On machines without
   Palatino Linotype, such as Macs, the Greek editions were likely affected too. Numeral bars (λ̅) now sit over their
   letter.
+- The editions are listed in chronological order, by the date of the text or translation each gives: the
+  Longobardus (a sixth-century translation), Mattioli 1554, Goodyer's English of 1655 (Gunther), Sprengel 1829 and
+  1830, Berendes 1902, Wellmann 1906; a machine or draft translation follows its original.
 
 ## 0.15.1-alpha — 2026-12-11
 

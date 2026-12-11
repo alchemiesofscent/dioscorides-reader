@@ -279,6 +279,18 @@ def test_excluded_stream_leaves_no_text_or_facsimile_records(tmp_path):
         == ["berendes-0001.png"]
     with pytest.raises(ValueError, match="absent from the bundle"):
         compile_bundle(bundle, tmp_path / "other", exclude=("beck2021",))
+    # the editions in the order of their texts' dates: Berendes 1902 before Beck 2020, whatever the bundle's order
+    assert list(compile_bundle(bundle, tmp_path / "both")["editions"]) == ["berendes1902", "beck2020"]
+
+
+def test_every_reader_stream_has_its_place_in_the_chronology():
+    from dioscorides_reader import private_streams, render, venenis
+    keys = [config["key"] for config in render.EDITIONS] + [private_streams.KEY, venenis.KEY]
+    assert set(keys) <= set(render.CHRONOLOGY)
+    order = list(render.chronological({key: None for key in sorted(keys)}))
+    assert order[:4] == ["dioscorides-longobardus", "mattioli1554", "mattioli1554-eng", "gunther1934"]
+    assert order.index("sprengel1829-grc") < order.index("berendes1902") < order.index("wellmann1906") \
+        < order.index("beck2020")
 
 
 def test_chapter_opening_with_a_page_break_does_not_inherit_the_previous_page():
