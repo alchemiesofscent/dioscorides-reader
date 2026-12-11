@@ -41,16 +41,17 @@ def sha256(path: Path) -> str:
 
 CHAPTER_TABLE = ROOT / "editions" / "sprengel" / "sprengel_chapter_table.tsv"
 
-# The order of the editions in the reader, by the date of the text or translation each gives, a machine or draft
-# translation after its original (Sean, 2026-12-11): the Longobardus (a translation of the sixth century), Mattioli
-# 1554, Goodyer's English of 1655 (printed by Gunther 1934), Sprengel 1829 and 1830, Berendes 1902, Wellmann 1906,
-# Beck 2020, the project's in-house draft. A stream not listed comes last, in the bundle's order.
+# The order of the editions in the reader, chronological, a machine or draft translation after its original (Sean,
+# 2026-12-11): Mattioli 1554, Goodyer's English of 1655 (printed by Gunther 1934), Sprengel 1829 and 1830, the
+# Longobardus by its edition (Hofmann, Auracher, Stadler 1883-1903; Sean, 2026-12-12: by edition, not by the
+# sixth-century translation), Berendes 1902, Wellmann 1906, Beck 2020, the project's in-house draft. A stream not
+# listed comes last, in the bundle's order.
 CHRONOLOGY = {
-    "dioscorides-longobardus": (550, 0),
     "mattioli1554": (1554, 0), "mattioli1554-eng": (1554, 1),
     "gunther1934": (1655, 0),
     "sprengel1829-grc": (1829, 0), "sprengel1829-lat": (1829, 1),
     "sprengel1830-comm": (1830, 0), "sprengel1830-comm-eng": (1830, 1), "tlg1118": (1830, 2),
+    "dioscorides-longobardus": (1883, 0),
     "berendes1902": (1902, 0), "berendes1902-eng": (1902, 1),
     "wellmann1906": (1906, 0),
     "beck2020": (2020, 0),

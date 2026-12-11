@@ -8,6 +8,11 @@ shows it beside the reader version under **Reading settings**. Release tags
 While the reader is in alpha, a minor version (0.x.0) adds or reorganises how people read;
 a patch version (0.x.y) fixes behaviour without changing the layout.
 
+## 0.16.1-alpha — 2026-12-12
+
+- The Dioscorides Longobardus takes its place by its edition (Hofmann, Auracher and Stadler, 1883–1903): after
+  Sprengel 1830 and before Berendes 1902, no longer first.
+
 ## 0.16.0-alpha — 2026-12-11
 
 - Apparatus marks: where a lemma is not underlined, the mark is now a small raised ◦ (green for Testimonia)
