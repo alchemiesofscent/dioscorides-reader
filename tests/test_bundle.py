@@ -288,9 +288,9 @@ def test_every_reader_stream_has_its_place_in_the_chronology():
     keys = [config["key"] for config in render.EDITIONS] + [private_streams.KEY, venenis.KEY]
     assert set(keys) <= set(render.CHRONOLOGY)
     order = list(render.chronological({key: None for key in sorted(keys)}))
-    assert order[:3] == ["mattioli1554", "mattioli1554-eng", "gunther1934"]
+    assert order[:3] == ["mattioli1554", "mattioli1554-eng", "sprengel1829-grc"]
     assert order.index("sprengel1830-comm") < order.index("dioscorides-longobardus") < order.index("berendes1902") \
-        < order.index("wellmann1906") < order.index("beck2020")
+        < order.index("wellmann1906") < order.index("gunther1934") < order.index("beck2020")
 
 
 def test_chapter_opening_with_a_page_break_does_not_inherit_the_previous_page():
