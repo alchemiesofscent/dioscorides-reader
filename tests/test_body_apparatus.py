@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
-from dioscorides_reader.render import ChapterRenderer, Report, TEI, collect_body_apparatus
+from dioscorides_reader.render import APP_MARK, ChapterRenderer, Report, TEI, collect_body_apparatus
 
 NS = TEI.strip("{}")
 DOC = f"""<TEI xmlns="{NS}"><text><body>
@@ -52,7 +52,7 @@ def text(html: str) -> str:
 
 def test_lemmata_are_underlined_and_nested_and_the_text_is_unchanged():
     html, apps, _ = build()
-    assert text(html).replace("†", "").split() == "ἄρχεται τὸ πρῶτον λόγος ἔτι καὶ νῦν τέλος ἐστίν".split()
+    assert text(html).replace("◦", "").split() == "ἄρχεται τὸ πρῶτον λόγος ἔτι καὶ νῦν τέλος ἐστίν".split()
     assert html.count("<span") == html.count("</span")
     outer = re.search(r'<span class="app app-crit" data-app="(app-\d+)">τὸ <span class="app app-crit" '
                       r'data-app="(app-\d+)">πρῶτον</span>', html)
@@ -67,7 +67,7 @@ def test_an_entry_crossing_an_underlined_lemma_keeps_a_mark():
     html, apps, _ = build()
     # ἔτι καὶ is underlined; καὶ νῦν begins inside it and ends after it, so it is a mark where it begins
     found = re.search(r'<span class="app app-crit" data-app="(app-\d+)">ἔτι <span class="app app-crit app-standoff" '
-                      r'data-app="(app-\d+)">†</span>καὶ</span> νῦν', html)
+                      r'data-app="(app-\d+)">◦</span>καὶ</span> νῦν', html)
     assert found, html
     assert "ἔτι καὶ del. Wellmann" in apps[found.group(1)] and "καὶ νῦν H, om. Di" in apps[found.group(2)]
 
@@ -83,23 +83,27 @@ def test_printed_text_only_never_derived_readings_or_review_notes():
 def test_parts_and_unanchored_entries_find_their_place_or_are_reported():
     html, apps, report = build()
     # e5-s2 (no anchor) goes where e5 goes; e5-fix6-c2 (no printed text) shows e5's
-    mark = re.search(r'<span class="app app-crit app-standoff" data-app="(app-\d+)">†</span>'
+    mark = re.search(r'<span class="app app-crit app-standoff" data-app="(app-\d+)">◦</span>'
                      r'<span class="app app-crit" data-app="(app-\d+)">ἐστίν</span>', html)
     assert mark, html
     assert "ἐστίν alterum ex Gal." in apps[mark.group(1)] and apps[mark.group(1)].count("ἐστι Da") == 1
     # e6 has no anchor: it goes to its printed line, 2 in chapter 1.1
     line = re.search(r'<span class="lb" data-n="2"></span> <span class="app app-crit app-standoff" '
-                     r'data-app="(app-\d+)">†</span>τέλος', html)
+                     r'data-app="(app-\d+)">◦</span>τέλος', html)
     assert line and "τέλος ex Orib." in apps[line.group(1)]
     problems = {(category, detail) for _, category, detail in report.items}
     assert ("apparatus entry not placed", "e7: no anchor, line 9") in problems
     assert ("apparatus entry without printed text", "e8") in problems
 
 
+def test_the_mark_is_no_sign_the_editions_print():
+    assert APP_MARK == "◦" and APP_MARK != "†"
+
+
 def test_the_fontium_is_marked_at_its_line_as_testimonia():
     html, apps, _ = build()
     mark = re.search(r'<span class="lb" data-n="1"></span> <span class="app app-testimonia app-standoff" '
-                     r'data-app="(app-\d+)">†</span>', html)
+                     r'data-app="(app-\d+)">◦</span>', html)
     assert mark, html
     assert apps[mark.group(1)] == ('<div class="app-entry"><div class="app-register-label">Testimonia</div>'
                                    '<div class="app-printed">SIM. Pl. XXV 79</div></div>')

@@ -8,6 +8,11 @@ shows it beside the reader version under **Reading settings**. Release tags
 While the reader is in alpha, a minor version (0.x.0) adds or reorganises how people read;
 a patch version (0.x.y) fixes behaviour without changing the layout.
 
+## 0.16.0-alpha — 2026-12-11
+
+- Apparatus marks: where a lemma is not underlined, the mark is now a small raised ◦ (green for Testimonia)
+  instead of †, which Wellmann prints as a crux. No edition prints ◦.
+
 ## 0.15.1-alpha — 2026-12-11
 
 - Wellmann's apparatus is shown again. Since mid-October the corpus has kept it beside the text, in divisions of its

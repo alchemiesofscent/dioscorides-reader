@@ -1036,7 +1036,7 @@ class ChapterRenderer:
 
     def el_app(self, el: ET.Element, out: list[str]) -> None:
         app_id, register, lem_html = self._register_app(el)
-        display = lem_html if lem_html else '<span class="app-empty">†</span>'
+        display = lem_html if lem_html else f'<span class="app-empty">{APP_MARK}</span>'
         out.append(
             f'<span class="app app-{register}" data-app="{app_id}">{display}</span>'
         )
@@ -1048,7 +1048,7 @@ class ChapterRenderer:
             app_id, register, _lem_html = self._register_app(app)
             out.append(
                 f'<span class="app app-{register} app-standoff" '
-                f'data-app="{app_id}">†</span>'
+                f'data-app="{app_id}">{APP_MARK}</span>'
             )
         self._body_apparatus_at(el, out)
 
@@ -1065,7 +1065,7 @@ class ChapterRenderer:
             out.append("</span>" + space)
         for register, entries in apparatus["mark"].get(el, {}).items():
             app_id = self._register_printed(entries)
-            out.append(f'<span class="app app-{register} app-standoff" data-app="{app_id}">†</span>')
+            out.append(f'<span class="app app-{register} app-standoff" data-app="{app_id}">{APP_MARK}</span>')
         for entries in apparatus["open"].get(el, []):
             app_id = self._register_printed(entries)
             out.append(f'<span class="app app-crit" data-app="{app_id}">')
@@ -1231,6 +1231,9 @@ def collect_stand_off_apps(root: ET.Element, stream: ET.Element,
 
 
 APPARATUS_DIVS = {"criticus": "crit", "fontium": "testimonia"}
+# The mark of an apparatus entry not shown by underlining its lemma: a sign no edition prints (Wellmann prints † as a
+# crux; °, *, ‖, § and ‡ occur in the texts), and one the usual Greek and Latin fonts have (Sean, 2026-12-11).
+APP_MARK = "◦"
 SPLIT_PART = re.compile(r"(?:-fix\d+)?-[sc]\d+$")
 
 
@@ -1253,7 +1256,7 @@ def collect_body_apparatus(root: ET.Element, stream: ET.Element, cfg: dict, repo
 
     A criticus entry whose two anchors are in one element underlines its lemma, the words between them (entries with
     the same lemma share one underline); where lemmata cross (one begins inside another and ends after it), the later
-    one keeps a mark at its first anchor instead, as do entries placed at a line, the fontium's and those whose anchors
+    one keeps a mark (APP_MARK) at its first anchor instead, as do entries placed at a line, the fontium's and those whose anchors
     are in different elements. Entries marked at one place share one mark per register.
 
     Returns {"open": {first anchor: [[entries], ...] outermost first}, "close": {last anchor: count},

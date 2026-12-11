@@ -306,6 +306,9 @@ body.hide-chapter-numerals .chapter-head .tei-num-chapter { display: inline; }
 
 .app { border-bottom: 1px dotted var(--rubric); cursor: pointer; }
 .app-testimonia { border-bottom-style: dashed; }
+/* a mark (◦) where the lemma is not underlined: small and raised, Testimonia in green */
+.app-standoff { border-bottom: none; vertical-align: super; font-size: 0.72em; line-height: 0; padding: 0 0.08em; color: var(--rubric); }
+.app-testimonia.app-standoff { color: var(--leaf); }
 .app:hover { background: var(--rubric-soft); }
 
 /* endnotes */
