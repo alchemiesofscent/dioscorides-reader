@@ -216,7 +216,7 @@ regressions. Historical implementations were selected from tei-maker commit
 .venv/bin/python -m pytest
 ```
 
-Focused tests cover isolated deterministic builds, notes and inline/stand-off apparatus,
+Focused tests cover isolated deterministic builds, notes and inline, stand-off and beside-the-text apparatus,
 word joins across lines/pages, duplicate routes, complete apparatus targets, encoding-aware
 DTD rejection, bundle integrity and includes, lock mismatch, safe archive extraction, and
 preservation of previous output. When Node.js is available, pytest also runs delayed-fetch

@@ -8,6 +8,16 @@ shows it beside the reader version under **Reading settings**. Release tags
 While the reader is in alpha, a minor version (0.x.0) adds or reorganises how people read;
 a patch version (0.x.y) fixes behaviour without changing the layout.
 
+## 0.15.1-alpha — 2026-12-11
+
+- Wellmann's apparatus is shown again. Since mid-October the corpus has kept it beside the text, in divisions of its
+  own, rather than in a stand-off list or in the text, and the reader did not read it there: Wellmann's text
+  appeared without any apparatus. Now each entry's lemma is underlined, as before, and opens the entry as Wellmann
+  printed it, under its lemma. The apparatus fontium appears as Testimonia, with a mark at the start of the line it
+  cites. Where a lemma crosses another, or an entry has only its line, a † marks it; entries on the same words share
+  one popover. The readings and witnesses the corpus derives from each entry, and its review notes, are not shown.
+  31 of about 26,980 entries have no place in the text or no printed text and are listed in the build report.
+
 ## 0.15.0-alpha — 2026-12-11
 
 - Contents search by name, in any language. The field above the contents now finds a chapter not only by its number

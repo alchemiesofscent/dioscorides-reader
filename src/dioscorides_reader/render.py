@@ -477,7 +477,8 @@ class ChapterRenderer:
 
     def __init__(self, cfg: dict, tei_path: Path, witnesses: dict[str, str],
                  report: Report,
-                 stand_off_apps: dict[str, list[ET.Element]] | None = None) -> None:
+                 stand_off_apps: dict[str, list[ET.Element]] | None = None,
+                 body_apparatus: dict | None = None) -> None:
         self.cfg = cfg
         self.tei_path = tei_path
         self.witnesses = witnesses
@@ -486,6 +487,7 @@ class ChapterRenderer:
         self.apps: dict[str, str] = {}
         self.app_counter = 0
         self.stand_off_apps = stand_off_apps or {}
+        self.body_apparatus = body_apparatus or {"open": {}, "close": {}, "mark": {}}
         self.recensions: dict[str, list[list[tuple[ET.Element, ET.Element | None, int]]]] = {}
         self._page_records: dict[ET.Element, dict] = {}
         # per-chapter state
@@ -883,6 +885,7 @@ class ChapterRenderer:
         out.append(f'<span class="{cls}" data-n="{esc(n)}"{show}></span>')
         if not broken:
             out.append(" ")
+        self._body_apparatus_at(el, out)
 
     def el_pb(self, el: ET.Element, out: list[str]) -> None:
         idx = len(self.pages)
@@ -1047,6 +1050,46 @@ class ChapterRenderer:
                 f'<span class="app app-{register} app-standoff" '
                 f'data-app="{app_id}">†</span>'
             )
+        self._body_apparatus_at(el, out)
+
+    def _body_apparatus_at(self, el: ET.Element, out: list[str]) -> None:
+        """The body apparatus at this anchor or line (collect_body_apparatus): lemma underlines it ends, marks, then
+        lemma underlines it begins. A space before an underline's end stays outside it, so that a line break can
+        still take it away."""
+        apparatus = self.body_apparatus
+        for _ in range(apparatus["close"].get(el, 0)):
+            space = ""
+            if out and out[-1] != out[-1].rstrip():
+                space = out[-1][len(out[-1].rstrip()):]
+                out[-1] = out[-1].rstrip()
+            out.append("</span>" + space)
+        for register, entries in apparatus["mark"].get(el, {}).items():
+            app_id = self._register_printed(entries)
+            out.append(f'<span class="app app-{register} app-standoff" data-app="{app_id}">†</span>')
+        for entries in apparatus["open"].get(el, []):
+            app_id = self._register_printed(entries)
+            out.append(f'<span class="app app-crit" data-app="{app_id}">')
+
+    def _register_printed(self, entries: list) -> str:
+        """Apparatus entries as printed, in one popover: each entry's lemma (the words of the text it is attached to,
+        also where the print gives none) and the printed entry."""
+        self.app_counter += 1
+        app_id = f"app-{self.app_counter}"
+        html: list[str] = []
+        for register, lem, printed in entries:
+            html.append('<div class="app-entry">')
+            if register == "testimonia":
+                html.append('<div class="app-register-label">Testimonia</div>')
+            if lem is not None:
+                lem_out: list[str] = []
+                self._render_children_isolated(lem, lem_out)
+                if lem_html := "".join(lem_out).strip():
+                    html.append(f'<div class="app-reading app-lem-line"><span class="app-lem-text">{lem_html}</span></div>')
+            printed_out: list[str] = []
+            self._render_children_isolated(printed, printed_out)
+            html.append(f'<div class="app-printed">{"".join(printed_out).strip()}</div></div>')
+        self.apps[app_id] = "".join(html)
+        return app_id
 
     def el_lem(self, el: ET.Element, out: list[str]) -> None:  # only via el_app
         self.render_children(el, out)
@@ -1185,6 +1228,126 @@ def collect_stand_off_apps(root: ET.Element, stream: ET.Element,
                     for target in tokens[::2]:
                         by_anchor.setdefault(target[1:], []).append(app)
     return by_anchor
+
+
+APPARATUS_DIVS = {"criticus": "crit", "fontium": "testimonia"}
+SPLIT_PART = re.compile(r"(?:-fix\d+)?-[sc]\d+$")
+
+
+Entry = tuple[str, "ET.Element | None", ET.Element]          # register, lem or None, printed note
+
+
+def collect_body_apparatus(root: ET.Element, stream: ET.Element, cfg: dict, report: Report) -> dict:
+    """The apparatus kept beside the text in divisions of the body, div[@type="apparatus"] (Wellmann since
+    edition-workbench's apparatus round 8, 9 October 2026; stand-off apparatus is collect_stand_off_apps): the
+    criticus's app, attached by @from to an anchor in the text (or to its line where the lemma could not be placed),
+    and the fontium's note[@type="parallel"], whose @target is a line. Synonyma divisions are empty.
+
+    An entry is shown as printed: its note[@type="printed"], the printed entry moved unchanged, under its lemma. What
+    the producer derived from it (readings, witnesses, references) and its review notes (flags, placement reasons and
+    the like) are not shown. A part of a split entry (@corresp, or its id: the entry's id with -s2, -c3, -fix6-c2)
+    without printed text of its own shows its entry's; one without an anchor goes where its entry goes. An entry with
+    no anchor at all goes to its printed line (@n) in its chapter (the division's @n, book-chapter) where exactly one
+    line of the chapter has that number. One that still cannot be placed is reported, not fatal: the text is complete
+    without it.
+
+    A criticus entry whose two anchors are in one element underlines its lemma, the words between them (entries with
+    the same lemma share one underline); where lemmata cross (one begins inside another and ends after it), the later
+    one keeps a mark at its first anchor instead, as do entries placed at a line, the fontium's and those whose anchors
+    are in different elements. Entries marked at one place share one mark per register.
+
+    Returns {"open": {first anchor: [[entries], ...] outermost first}, "close": {last anchor: count},
+    "mark": {anchor or line: {register: [entries]}}}; an entry is (register, lem or None, printed note)."""
+    body = root.find(f"{TEI}text/{TEI}body")
+    if body is None:
+        return {}
+    places = {xml_id(el): el for el in stream.iter() if local_name(el.tag) in ("anchor", "lb") and xml_id(el)}
+    lines: dict[tuple[str, str], list[ET.Element]] = {}
+    for book in stream.findall(f"{TEI}div"):
+        for chapter in book.findall(f"{TEI}div"):
+            for lb in chapter.iter(f"{TEI}lb"):
+                lines.setdefault((f"{book.get('n')}-{chapter.get('n')}", lb.get("n", "")), []).append(lb)
+    entries: list[tuple[str, ET.Element, str]] = []
+    for div in body.findall(f"{TEI}div"):
+        register = APPARATUS_DIVS.get(div.get("subtype", "")) if div.get("type") == "apparatus" else None
+        if register == "crit":
+            entries.extend((register, app, div.get("n", "")) for app in div.iter(f"{TEI}app"))
+        elif register == "testimonia":
+            parallels = [note for note in div.iter(f"{TEI}note") if note.get("type") == "parallel"]
+            nested = {id(inner) for note in parallels for inner in note.iter(f"{TEI}note") if inner is not note}
+            entries.extend((register, note, div.get("n", "")) for note in parallels if id(note) not in nested)
+    by_id = {xml_id(el): el for _, el, _ in entries if xml_id(el)}
+
+    def main_of(el: ET.Element) -> ET.Element | None:
+        ident = xml_id(el)
+        for key in ((el.get("corresp") or "").lstrip("#"), SPLIT_PART.sub("", ident),
+                    re.sub(r"-[sc]\d+$", "", ident)):
+            if key and key != ident and key in by_id:
+                return by_id[key]
+        return None
+
+    def chain(el: ET.Element) -> list[ET.Element]:
+        """The entry and the entries it is part of (a part of a part: -s2-fix7-c3, -s2, the entry)."""
+        found = [el]
+        while len(found) < 5 and (main := main_of(found[-1])) is not None and main not in found:
+            found.append(main)
+        return found
+
+    def anchor_of(el: ET.Element) -> ET.Element | None:
+        return places.get((el.get("from") or el.get("target") or "").lstrip("#"))
+
+    placed: list[tuple[ET.Element, ET.Element | None, Entry]] = []
+    for register, el, chapter in entries:
+        label = xml_id(el) or "unidentified entry"
+        entry_chain = chain(el)
+        printed = next((p for e in entry_chain if (p := e.find(f"{TEI}note[@type='printed']")) is not None), None)
+        if printed is None:
+            report.add(cfg["key"], "apparatus entry without printed text", label)
+            continue
+        place = next((a for e in entry_chain if (a := anchor_of(e)) is not None), None)
+        if place is None and not (el.get("from") or el.get("target")):
+            candidates = lines.get((chapter, el.get("n", "")), [])
+            place = candidates[0] if len(candidates) == 1 else None
+        if place is None:
+            report.add(cfg["key"], "apparatus entry not placed",
+                       f"{label}: {el.get('from') or el.get('target') or 'no anchor, line ' + el.get('n', '?')}")
+            continue
+        lem = el.find(f"{TEI}lem") if local_name(el.tag) == "app" else None
+        own_end = places.get((el.get("to") or "").lstrip("#")) if place is anchor_of(el) else None
+        placed.append((place, own_end, (register, lem, printed)))
+
+    parent = {child: element for element in stream.iter() for child in element}
+    index = {child: i for element in stream.iter() for i, child in enumerate(element)}
+    spans: dict[ET.Element, dict[tuple[int, int], list]] = {}
+    ends: dict[tuple[ET.Element, int], ET.Element] = {}
+    result: dict = {"open": {}, "close": {}, "mark": {}}
+
+    def mark(place: ET.Element, entry: Entry) -> None:
+        result["mark"].setdefault(place, {}).setdefault(entry[0], []).append(entry)
+
+    for place, end, entry in placed:
+        if (entry[0] == "crit" and end is not None and local_name(place.tag) == "anchor"
+                and parent.get(place) is not None and parent.get(place) is parent.get(end)
+                and index[place] < index[end]):
+            key = (index[place], index[end])
+            spans.setdefault(parent[place], {}).setdefault(key, []).append(entry)
+            ends[(parent[place], key[0])] = place
+            ends[(parent[place], key[1])] = end
+        else:
+            mark(place, entry)
+    for element, ranges in spans.items():
+        open_ends: list[int] = []
+        for start, stop in sorted(ranges, key=lambda r: (r[0], -r[1])):
+            while open_ends and open_ends[-1] < start:
+                open_ends.pop()
+            if open_ends and stop > open_ends[-1]:          # crosses a lemma already underlined
+                for entry in ranges[(start, stop)]:
+                    mark(ends[(element, start)], entry)
+                continue
+            open_ends.append(stop)
+            result["open"].setdefault(ends[(element, start)], []).append(ranges[(start, stop)])
+            result["close"][ends[(element, stop)]] = result["close"].get(ends[(element, stop)], 0) + 1
+    return result
 
 
 def find_stream(root: ET.Element, cfg: dict, report: Report) -> ET.Element | None:
@@ -1365,8 +1528,9 @@ def build_edition(cfg: dict, table: dict, report: Report,
             ),
         }
     stand_off_apps = collect_stand_off_apps(root, stream, cfg, report)
+    body_apparatus = collect_body_apparatus(root, stream, cfg, report)
     renderer = ChapterRenderer(
-        renderer_cfg, tei_path, witnesses, report, stand_off_apps
+        renderer_cfg, tei_path, witnesses, report, stand_off_apps, body_apparatus
     )
     if cfg["key"] == "wellmann1906":
         renderer.recensions = recension_groups(stream)
