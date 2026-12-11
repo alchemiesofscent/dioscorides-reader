@@ -12,6 +12,11 @@ a patch version (0.x.y) fixes behaviour without changing the layout.
 
 - Apparatus marks: where a lemma is not underlined, the mark is now a small raised ◦ (green for Testimonia)
   instead of †, which Wellmann prints as a crux. No edition prints ◦.
+- Greek in one font everywhere: a Greek-only cut of SIL's Gentium, served with the site (about 45–50 KB a style).
+  Greek set in the Latin, German and English editions, in headings and in popovers used the serif, Georgia, which
+  has no polytonic letters, so accents came loose from their letters, most visibly in bold. On machines without
+  Palatino Linotype, such as Macs, the Greek editions were likely affected too. Numeral bars (λ̅) now sit over their
+  letter.
 
 ## 0.15.1-alpha — 2026-12-11
 
