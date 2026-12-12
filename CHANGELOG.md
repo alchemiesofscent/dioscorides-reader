@@ -14,6 +14,10 @@ a patch version (0.x.y) fixes behaviour without changing the layout.
   by the project's name of its substance (e.g. "1.2 · Akoron (Yellow flag)"; Wellmann's Greek title where the project
   has no name; "Preface"). The headings are the reader's, for finding one's way; the translation has none of its own.
   The contents search does not count them as names the edition gives.
+- In-house English, corpus 04fd58f4: the rewordings of 0.17.0 were reviewed against the Greek, and the whole
+  translation was checked against Goodyer's English and the project's English of Berendes, the Greek deciding; 36
+  sentences corrected (e.g. 5.16 six cotylai, 2.110 one cubit, 3.80 pomegranate rind, not an iron vessel). Its source
+  and credits now say how it was made and checked. Mattioli 1554 English: "for review only; not for citation".
 
 ## 0.17.0-alpha — 2026-12-12
 

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "repository": "alchemiesofscent/edition-workbench",
-  "tag": "corpus-cce32d06bfa12487",
+  "tag": "corpus-04fd58f454c74c0d",
   "asset": "dioscorides-corpus.tar.gz",
-  "bundle_id": "cce32d06bfa124876c6d51a3544de05154d2694431f99c3dea734ab7ccec5d32",
-  "producer_commit": "d82bf0abf48fb67bcd13ea3cc2da84ef9f53d836",
-  "archive_sha256": "ee1f859e26f2469840b872eea4588134e113a16d8b0ea1dbe50b51b3d7676ada"
+  "bundle_id": "04fd58f454c74c0d864483ec39dab45451cd39dab19d0b812975dd2faa580233",
+  "producer_commit": "52558e95da9e121e4aac584be2f64c0fa616d18e",
+  "archive_sha256": "184dfa2480924a2d21d83103b2d671f4d897130aa48cf051532812ea39af295a"
 }
