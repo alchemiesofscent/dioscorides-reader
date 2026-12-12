@@ -8,6 +8,13 @@ shows it beside the reader version under **Reading settings**. Release tags
 While the reader is in alpha, a minor version (0.x.0) adds or reorganises how people read;
 a patch version (0.x.y) fixes behaviour without changing the layout.
 
+## 0.18.2-alpha — 2026-12-12
+
+- In-house English: the chapter headings are Wellmann's Greek headwords (e.g. "1.5 · κύπερος Ἰνδική", "1.9 · νάρδος
+  ὀρεινή"), not the project's names of the substances, which gave neighbouring chapters the same English name (1.4
+  and 1.5 both "Kyperos (Galingale)") and lost names such as the mountain nard. A recension chapter takes its chapter's
+  headword marked "(RV)".
+
 ## 0.18.1-alpha — 2026-12-12
 
 - Wellmann's measure signs are shown. The corpus encodes them as signs declared in the edition's header (the ounce 𐆄,

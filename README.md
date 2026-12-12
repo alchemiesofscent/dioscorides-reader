@@ -254,7 +254,10 @@ translation of Wellmann's Greek) is published as an unreviewed draft, not for ci
 Coughlin, 2026-12-12, amending D239, under which it had been built only privately). Its label says
 so in the edition picker and on every chapter, and its source and credits carry the rights
 statement and the notice. Its chapters pair with Wellmann through their own `corresp` targets
-(`src/dioscorides_reader/inhouse.py`). Before publication the producer re-rendered from the Greek
+(`src/dioscorides_reader/inhouse.py`). The translation has no chapter titles; the reader heads each chapter with
+the Greek headword of its Wellmann chapter, vendored from wellmann-edition's editorial headwords
+(`python scripts/vendor_wellmann_headwords.py WELLMANN_EDITION_CHECKOUT COMMIT` writes `headwords/wellmann.tsv` and
+`headwords.lock.json`). Before publication the producer re-rendered from the Greek
 every sentence that shared a run of eight or more words with Beck 2020, which the translation
 workflow had used as a reference; edition-workbench's tests keep that gate.
 `python scripts/check_wellmann_streams.py DIST BUNDLE` checks the built Wellmann text and

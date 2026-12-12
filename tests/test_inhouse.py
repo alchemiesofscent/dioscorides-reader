@@ -54,9 +54,9 @@ def test_a_public_build_carries_the_stream_with_its_label_and_pairing(bundle_wit
     book = json.loads((output / f'data/{KEY}/book-1.json').read_text())
     assert TEXT in book['chapters']['1']['html']
     # the reader's heading: the project's name of the Wellmann chapter's substance, with the chapter number
-    assert book['chapters']['1']['label'] == 'Iris' and edition['derived_labels']
+    assert book['chapters']['1']['label'] == 'ἶρις' and edition['derived_labels']
     assert book['chapters']['1']['html'].startswith('<h3 class="chapter-head reader-head"')
-    assert '1.1 · Iris</h3>' in book['chapters']['1']['html']
+    assert '1.1 · ἶρις</h3>' in book['chapters']['1']['html']
 
 
 def test_preface_pairs_by_explicit_source_target(bundle_with_inhouse, tmp_path):
@@ -94,13 +94,20 @@ def test_workflows_publish_without_beck_and_paul():
     assert '--private-include' not in pages
 
 
-def test_headings_come_from_the_project_names_with_fallbacks():
-    assert inhouse.group_heading('akoron (Yellow flag)') == 'Akoron (Yellow flag)'
-    assert inhouse.group_heading('iris (Iris)') == 'Iris'
-    assert inhouse.group_heading('ouba (Ouba / Sorb apples)') == 'Ouba (Sorb apples)'
-    names = {'names': {'1.2': [['akoron (Yellow flag)', 'aos', '', 'group label'], ['Acorus', 'ruel1516', 'lat', 'chapter title']],
-                       '1.4': [['kyperos (Galingale)', 'aos', '', 'group label']], '1.5': [['kyperos (Galingale)', 'aos', '', 'group label']]}}
-    pairing = {'to_wellmann': {'1.preface': ['1.praef'], '1.2': ['1.2'], '1.4': ['1.4', '1.5'], '2.132': ['2.132']}}
-    labels = {'2.132': {'label_grc': 'Περὶ Σέρεως'}}
-    assert inhouse.headings(pairing, names, labels) == {
-        '1.preface': 'Preface', '1.2': 'Akoron (Yellow flag)', '1.4': 'Kyperos (Galingale)', '2.132': 'Περὶ Σέρεως'}
+def test_headings_are_the_greek_headwords_with_fallbacks():
+    headwords = {'1.4': 'κύπερος', '1.5': 'κύπερος Ἰνδική', '1.9': 'νάρδος ὀρεινή'}
+    headwords['2.178'] = 'ἀργεμώνη'
+    pairing = {'to_wellmann': {'1.preface': ['1.praef'], '1.4': ['1.4'], '1.5': ['1.5'], '1.9': ['1.9'],
+                               '1.4x': ['1.4', '1.5'], '1.90': ['1.9', '1.90a'], '2.178RV': ['2.178RV'],
+                               '2.179': ['2.179'], '2.178RVx': []}}
+    labels = {'2.178RV': {'label_grc': 'Περὶ Ἀργεμώνης'}, '2.179': {'label_grc': 'Περὶ Ἑτέρου'}}
+    assert inhouse.headings(pairing, headwords, labels) == {
+        '1.preface': 'Preface', '1.4': 'κύπερος', '1.5': 'κύπερος Ἰνδική', '1.9': 'νάρδος ὀρεινή',
+        '1.4x': 'κύπερος / κύπερος Ἰνδική', '1.90': 'νάρδος ὀρεινή', '2.178RV': 'ἀργεμώνη (RV)',
+        '2.179': 'Περὶ Ἑτέρου'}
+
+
+def test_the_vendored_headwords_match_their_lock():
+    headwords = inhouse.load_headwords()
+    assert len(headwords) == 827 and headwords['1.9'] == 'νάρδος ὀρεινή' and headwords['3.73b']
+    assert '1.praef' not in headwords and not any(key.endswith('.pr') for key in headwords)

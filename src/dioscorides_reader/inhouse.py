@@ -4,10 +4,14 @@ Published as a labelled, unreviewed draft, not for citation (Sean Coughlin, 2026
 it in-house; the reader had built it only privately, behind a guard against leaks into public output, now retired).
 Its chapters name the Wellmann chapters they render (@corresp), and the reader pairs them through those.
 The translation has no chapter titles (its producer omits editorial headings); the reader labels each chapter for
-navigation with the project's name of the substance of its Wellmann chapter(s) (headings), shown in the contents and
-at the head of the chapter with its number (Sean, 2026-12-12).
+navigation with the Greek headword of its Wellmann chapter(s) (headings; wellmann-edition's editorial headwords),
+shown in the contents and at the head of the chapter with its number (Sean, 2026-12-12).
 """
+import csv
+import hashlib
+import json
 import re
+from pathlib import Path
 
 from lxml import etree
 
@@ -40,35 +44,46 @@ def chapter_pairing(bundle, entry):
 
 
 CHAPTER_KEY = re.compile(r"\d+[A-Za-z]*")
-GROUP_LABEL = re.compile(r"(?P<name>.+?) \((?P<english>.+)\)")
+HEADWORDS_LOCK = Path(__file__).resolve().parents[2] / "headwords.lock.json"
 
 
-def group_heading(label):
-    """'akoron (Yellow flag)' -> 'Akoron (Yellow flag)'; 'iris (Iris)' -> 'Iris'; 'ouba (Ouba / Sorb apples)' ->
-    'Ouba (Sorb apples)'."""
-    match = GROUP_LABEL.fullmatch(label.strip())
-    name, english = (match['name'], match['english']) if match else (label.strip(), '')
-    name = name[:1].upper() + name[1:]
-    others = [part for part in english.split(' / ') if part and part.lower() != name.lower()]
-    return f"{name} ({' / '.join(others)})" if others else name
+def load_headwords(lock_path=HEADWORDS_LOCK):
+    """{Wellmann chapter: Greek headword} from headwords/wellmann.tsv (wellmann-edition's editorial headwords, vendored
+    by scripts/vendor_wellmann_headwords.py), checked against its lock; {} when none are vendored."""
+    if not lock_path.exists():
+        return {}
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    data = (lock_path.parent / lock["vendored"]).read_bytes()
+    if hashlib.sha256(data).hexdigest() != lock["sha256"]:
+        raise ValueError("Vendored Wellmann headwords differ from headwords.lock.json")
+    rows = list(csv.DictReader(data.decode("utf-8").splitlines(), delimiter="\t"))
+    if len(rows) != lock["rows"]:
+        raise ValueError("Vendored Wellmann headword count differs from headwords.lock.json")
+    return {row["wellmann"]: row["headword"] for row in rows}
 
 
-def headings(pairing, names, wellmann_labels):
-    """{book.chapter: heading} for every chapter of the in-house English: the project's names (the concordance's group
-    labels, headword-names.json) of the Wellmann chapters it renders, else Wellmann's Greek title; a preface is
-    'Preface'."""
-    groups = {}
-    for wellmann, rows in ((names or {}).get('names') or {}).items():
-        groups[wellmann] = [name for name, edition, _, kind in rows if edition == 'aos' and kind == 'group label']
+def headings(pairing, headwords, wellmann_labels):
+    """{book.chapter: heading} for every chapter of the in-house English: the Greek headword of the Wellmann chapter(s)
+    it renders (several joined with ' / '), no English (Sean, 2026-12-12); a recension (RV) chapter takes its chapter's
+    headword, marked (RV); Wellmann's Greek title only where no target has a headword; a preface is 'Preface'."""
     out = {}
     for key, targets in pairing['to_wellmann'].items():
         chapter = key.split('.', 1)[1]
         if not CHAPTER_KEY.fullmatch(chapter):
             out[key] = 'Preface' if chapter in ('preface', 'praef') else chapter.capitalize()
             continue
-        labels = list(dict.fromkeys(group_heading(name) for target in targets for name in groups.get(target, [])))
+        def headword(target):
+            if target in headwords:
+                return headwords[target]
+            base = re.sub(r'RV$', '', target)          # a recension chapter: its chapter's headword, marked
+            return f'{headwords[base]} (RV)' if base != target and base in headwords else None
+        labels = list(dict.fromkeys(h for target in targets if (h := headword(target))))
         if not labels:
             labels = list(dict.fromkeys(row['label_grc'] for target in targets
                                         if (row := wellmann_labels.get(target)) and row.get('label_grc')))
-        out[key] = ' / '.join(labels) if labels else ''
-    return {key: heading for key, heading in out.items() if heading}
+        if not labels and CHAPTER_KEY.fullmatch(chapter) and chapter.endswith('RV') and chapter[:-2] in {
+                t.split('.', 1)[1] for t in headwords if t.startswith(key.split('.')[0] + '.')}:
+            labels = [f"{headwords[key.split('.')[0] + '.' + chapter[:-2]]} (RV)"]
+        if labels:
+            out[key] = ' / '.join(labels)
+    return out
