@@ -521,6 +521,7 @@ class ChapterRenderer:
         self.app_counter = 0
         self.stand_off_apps = stand_off_apps or {}
         self.body_apparatus = body_apparatus or {"open": {}, "close": {}, "mark": {}}
+        self.glyphs: dict[str, tuple[str, str]] = {}
         self.recensions: dict[str, list[list[tuple[ET.Element, ET.Element | None, int]]]] = {}
         self._page_records: dict[ET.Element, dict] = {}
         # per-chapter state
@@ -883,7 +884,13 @@ class ChapterRenderer:
         out.append("</span>")
 
     def el_g(self, el: ET.Element, out: list[str]) -> None:
-        # a printed sign (ϑ for the ti ligature, ζ for the uncia): part of the word it stands in
+        # a printed sign (ϑ for the ti ligature, ζ for the uncia): part of the word it stands in. An empty <g> points at a
+        # glyph its header declares (Wellmann's measure signs: <g ref="#ounce"/>); it shows the glyph's declared
+        # character, and its name on hover. Before 0.18.1 such signs were not shown at all.
+        glyph = self.glyphs.get((el.get("ref") or "").lstrip("#")) if not (el.text or len(el)) else None
+        if glyph:
+            out.append(f'<span class="tei-g tei-sign" title="{esc(glyph[1])}">{esc(glyph[0])}</span>')
+            return
         out.append('<span class="tei-g">')
         self.render_children(el, out)
         out.append("</span>")
@@ -1386,6 +1393,18 @@ def collect_body_apparatus(root: ET.Element, stream: ET.Element, cfg: dict, repo
     return result
 
 
+def glyph_map(root: ET.Element) -> dict[str, tuple[str, str]]:
+    """{glyph id: (character, name)} from the header's charDecl: the standard mapping (else any), and the glyph's id as
+    its name ("ounce", "metrological angle dot")."""
+    glyphs = {}
+    for glyph in root.iter(f"{TEI}glyph"):
+        mappings = glyph.findall(f"{TEI}mapping")
+        mapping = next((m for m in mappings if m.get("type") == "standard"), mappings[0] if mappings else None)
+        if (ident := xml_id(glyph)) and mapping is not None and (mapping.text or "").strip():
+            glyphs[ident] = (mapping.text.strip(), ident.replace("-", " "))
+    return glyphs
+
+
 def find_stream(root: ET.Element, cfg: dict, report: Report) -> ET.Element | None:
     body = root.find(f"{TEI}text/{TEI}body")
     if body is None:
@@ -1568,6 +1587,7 @@ def build_edition(cfg: dict, table: dict, report: Report,
     renderer = ChapterRenderer(
         renderer_cfg, tei_path, witnesses, report, stand_off_apps, body_apparatus
     )
+    renderer.glyphs = glyph_map(root)
     if cfg["key"] == "wellmann1906":
         renderer.recensions = recension_groups(stream)
     global_notes = global_footnote_bodies(root, renderer)

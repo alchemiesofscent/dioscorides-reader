@@ -20,7 +20,13 @@ def test_every_greek_font_face_is_shipped_with_its_licence():
         assert f"web/vendor/dioscorides-reader-greek/{font.name}" in pyproject
 
 
-def test_greek_comes_first_in_every_font_stack():
+def test_signs_then_greek_come_first_in_every_font_stack():
     css = (WEB / "reader.css").read_text(encoding="utf-8")
     for stack in ("--serif", "--greek", "--ui"):
-        assert re.search(rf"{stack}: 'Dioscorides Reader Greek', ", css), stack
+        assert re.search(rf"{stack}: 'Dioscorides Reader Signs', 'Dioscorides Reader Greek', ", css), stack
+    face = re.search(r"@font-face \{ font-family: 'Dioscorides Reader Signs';[^}]*\}", css).group(0)
+    assert "unicode-range: U+10140-1018F;" in face
+    assert (WEB / re.search(r"url\('([^']+)'\)", face).group(1)).is_file()
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    for font in (WEB / "vendor/dioscorides-reader-signs").iterdir():
+        assert f"web/vendor/dioscorides-reader-signs/{font.name}" in pyproject

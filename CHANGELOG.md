@@ -8,6 +8,15 @@ shows it beside the reader version under **Reading settings**. Release tags
 While the reader is in alpha, a minor version (0.x.0) adds or reorganises how people read;
 a patch version (0.x.y) fixes behaviour without changing the layout.
 
+## 0.18.1-alpha — 2026-12-12
+
+- Wellmann's measure signs are shown. The corpus encodes them as signs declared in the edition's header (the ounce 𐆄,
+  the drachma 𐅻: 32 in the text, 291 in the apparatus), and the reader showed nothing in their place, so amounts
+  appeared without a unit. Each now shows its declared character, with its name on hover. A small font for these
+  signs comes with the site (a subset of Noto Sans Symbols 2; about 18 KB). The corpus's units are shown as encoded:
+  a check against the print has found some given as drachmas where Wellmann prints the ounce; that is being corrected
+  in the corpus.
+
 ## 0.18.0-alpha — 2026-12-12
 
 - In-house English: chapter headings. Each chapter is named in the contents, and headed in the text with its number,

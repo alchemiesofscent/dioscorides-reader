@@ -24,3 +24,12 @@
 - License: SIL Open Font License 1.1 (see `dioscorides-reader-greek/OFL.txt`, SIL's, with its copyright and
   Reserved Font Names); the copyright, trademark and licence notices in the fonts are kept.
 - Update procedure: `python scripts/make_greek_font.py Gentium-<version>.zip` (needs fontTools and brotli).
+
+## dioscorides-reader-signs/
+
+- **Dioscorides Reader Signs**: the Ancient Greek Numbers block (U+10140–1018F), where Wellmann's declared measure
+  signs map (ounce 𐆄, drachma 𐅻), as one WOFF2 file (reader.css, `unicode-range`).
+- A subset of **Noto Sans Symbols 2** (The Noto Project Authors; google/fonts `ofl/notosanssymbols2`), renamed so that
+  it is not taken for the whole font. License: SIL Open Font License 1.1 (`dioscorides-reader-signs/OFL.txt`); no
+  Reserved Font Names.
+- Update procedure: `python scripts/make_sign_font.py NotoSansSymbols2-Regular.ttf` (needs fontTools and brotli).

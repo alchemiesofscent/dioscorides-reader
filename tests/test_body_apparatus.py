@@ -107,3 +107,18 @@ def test_the_fontium_is_marked_at_its_line_as_testimonia():
     assert mark, html
     assert apps[mark.group(1)] == ('<div class="app-entry"><div class="app-register-label">Testimonia</div>'
                                    '<div class="app-printed">SIM. Pl. XXV 79</div></div>')
+
+
+def test_a_declared_measure_sign_is_shown_with_its_name():
+    from dioscorides_reader.render import glyph_map
+    header = ET.fromstring(f"""<TEI xmlns="{NS}"><teiHeader><encodingDesc><charDecl>
+      <glyph xml:id="ounce"><mapping type="standard">𐆄</mapping></glyph>
+      <glyph xml:id="metrological-angle-dot"><mapping>&lt;·</mapping></glyph></charDecl></encodingDesc></teiHeader></TEI>""")
+    renderer = ChapterRenderer({"key": "wellmann1906", "anchored_notes": False}, Path("x.xml"), {}, Report())
+    renderer.glyphs = glyph_map(header)
+    out: list[str] = []
+    renderer.render_element(ET.fromstring(f'<p xmlns="{NS}">ῥίζης <g ref="#ounce"/> νʹ <g ref="#metrological-angle-dot"/> γʹ <g>ϑ</g></p>'), out)
+    html = "".join(out)
+    assert '<span class="tei-g tei-sign" title="ounce">𐆄</span> νʹ' in html
+    assert '<span class="tei-g tei-sign" title="metrological angle dot">&lt;·</span> γʹ' in html
+    assert '<span class="tei-g">ϑ</span>' in html

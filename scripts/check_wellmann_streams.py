@@ -21,7 +21,7 @@ NS = {'t': 'http://www.tei-c.org/ns/1.0'}
 XML_ID = '{http://www.w3.org/XML/1998/namespace}id'
 SKIP = {'pb', 'fw', 'chapter-head', 'rv-label', 'rv-bracket', 'note-inline',
         'note-block', 'fnref', 'tr-note', 'app-standoff', 'app-empty',
-        'gap', 'eol-hyphen'}
+        'gap', 'eol-hyphen', 'tei-sign'}  # tei-sign: a declared measure sign, not in the main-stream projection
 
 
 def tokens(text):
