@@ -8,6 +8,11 @@ shows it beside the reader version under **Reading settings**. Release tags
 While the reader is in alpha, a minor version (0.x.0) adds or reorganises how people read;
 a patch version (0.x.y) fixes behaviour without changing the layout.
 
+## 0.18.4-alpha — 2026-12-12
+
+- The headword search also finds the in-house English's chapter names: "indian cyperus" or "mountain nard" finds the
+  chapter in any edition, with "In-house English (model-assisted draft, not reviewed)" as the source.
+
 ## 0.18.3-alpha — 2026-12-12
 
 - In-house English: the chapter headings are English names of each chapter's subject in the translation's own words,

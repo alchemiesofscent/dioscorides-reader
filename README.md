@@ -100,7 +100,8 @@ Wellmann pairing (Wellmann is its own pivot), and the names in the concordance's
 `tables/edition_names.tsv`. Those are the chapter titles, synonyms printed with them and index
 names of twelve editions, among them six the reader does not show (Ruel, Barbaro, Laguna,
 Lusitanus, Des Moulins, Saracenus), with Greek transliterated. They also include the project's
-own name of each chapter's substance, its group label, shown as "AoS name (proposed)". Accents,
+own name of each chapter's substance, its group label, shown as "AoS name (proposed)", and the English
+chapter names the reader gives the in-house English ("Celtic nard", "Mountain nard"). Accents,
 case, final sigma and the Latin u/v and i/j are ignored, so *acorum* finds Mattioli's ACORVM and
 *Bärwurz* finds Περὶ Μήου in the Greek. A chapter found through another edition shows that
 edition and the name under its title. Wellmann chapters that a name matches but the left edition

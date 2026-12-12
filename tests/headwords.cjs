@@ -120,10 +120,15 @@ test("a long name is shortened at a word", () => {
     "Dioscorides Longobardus (Latin, Clm 337)");
 });
 
-test("chapter labels the reader derived from the project's names are not counted as the edition's names", () => {
+test("the in-house English's chapter names find the chapter in the other editions", () => {
   const manifest = JSON.parse(JSON.stringify(MANIFEST));
-  manifest.editions.derived = { label: "In-house English", derived_labels: "names", pairing: pairing(["1.3"]),
-    books: [{ n: "1", chapters: [{ n: "3", label: "Mēon (Baldmoney)" }] }] };
-  const found = H.searchChapters(H.headwordIndex(manifest), manifest, "gunther1934", "baldmoney");
-  assert.equal(found.elsewhere.length, 0);
+  manifest.editions.inhouse = {
+    label: "In-house English (model-assisted draft, not reviewed; not for citation)",
+    derived_labels: "English names of the chapters' subjects", pairing: pairing(["1.3"]),
+    books: [{ n: "1", chapters: [{ n: "3", label: "Mountain nard" }] }] };
+  const index = H.headwordIndex(manifest);
+  const found = H.searchChapters(index, manifest, "gunther1934", "mountain nard");
+  const [via] = [...found.chapters.values()].concat(found.elsewhere.map((e) => e.via));
+  assert.ok(via, "a chapter is found through the in-house name");
+  assert.equal(H.viaText(via, "mountain nard"), "In-house English (model-assisted draft, not reviewed) · Mountain nard");
 });

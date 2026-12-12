@@ -41,7 +41,8 @@
   const sourceLabel = (label) => String(label || "").replace(/;[^)]*\)/, ")");
 
   // Map: Wellmann chapter key -> [{name, folded, source, edition}]. Front and back matter, recensions and
-  // chapters without a title name nothing.
+  // chapters without a title name nothing. The in-house English's chapter names (supplied by the reader from its
+  // text, edition.derived_labels) count like any edition's titles.
   function headwordIndex(manifest, extra) {
     const index = new Map();
     const add = (w, entry) => {
@@ -49,7 +50,6 @@
       index.get(w).push(entry);
     };
     for (const [key, edition] of Object.entries(manifest.editions)) {
-      if (edition.derived_labels) continue;  // labels the reader made from the project's names, not the edition's
       const source = sourceLabel(edition.label);
       for (const book of edition.books) {
         if (!BOOK.test(book.n)) continue;
