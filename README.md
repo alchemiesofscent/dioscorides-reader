@@ -247,17 +247,15 @@ The September 2026 Wellmann attribution correction preserves every non-header XM
 The reader still displays the same chapter text and apparatus, and inherited full-document
 EpiDoc limitations remain recorded by the producer.
 
-### Local in-house draft
+### The in-house English
 
-For a local D42 bundle only, append `--private-include dioscorides-inhouse` to
-the build command. The stream must carry `restricted: true`, `ruling: "D42"`
-and the label "In-house draft, not yet reviewed" in its bundle entry. That label
-appears in the edition picker and pane. Keep the input bundle and output outside
-repositories. This flag is never passed by CI or the Pages workflow. Without
-the flag, the stream and its facsimile records are omitted, and the build rejects
-private identifiers or copied running-text fingerprints before replacing output.
-Shared wording is permitted only in an included edition's own book files when
-that edition's verified source attests it. Stray files receive no exemption.
-`python scripts/check_wellmann_streams.py DIST BUNDLE` repeats the public leak
-check alongside the Wellmann stream checks; use it on public output. No restricted
-wording belongs in test fixtures.
+The project's own English of Dioscorides (edition-workbench `dioscorides-inhouse`, a model-assisted
+translation of Wellmann's Greek) is published as an unreviewed draft, not for citation (Sean
+Coughlin, 2026-12-12, amending D239, under which it had been built only privately). Its label says
+so in the edition picker and on every chapter, and its source and credits carry the rights
+statement and the notice. Its chapters pair with Wellmann through their own `corresp` targets
+(`src/dioscorides_reader/inhouse.py`). Before publication the producer re-rendered from the Greek
+every sentence that shared a run of eight or more words with Beck 2020, which the translation
+workflow had used as a reference; edition-workbench's tests keep that gate.
+`python scripts/check_wellmann_streams.py DIST BUNDLE` checks the built Wellmann text and
+recensions against the bundle.

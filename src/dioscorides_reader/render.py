@@ -104,6 +104,16 @@ EDITIONS = [
         "concordance": "sprengel1830",
     },
     {
+        "key": "dioscorides-inhouse",
+        "label": "In-house English (model-assisted draft, not reviewed; not for citation)",
+        "lang": "eng",
+        "tei_path": "editions/dioscorides-inhouse/tei/dioscorides-inhouse.xml",
+        "stream": {"type": "translation", "lang": "en"},
+        "facs": "none",
+        "label_source": "head",
+        "anchored_notes": True,
+    },
+    {
         "key": "sprengel1830-comm-eng",
         "label": "Sprengel 1830 Commentarius (English draft)",
         "lang": "eng",

@@ -284,8 +284,8 @@ def test_excluded_stream_leaves_no_text_or_facsimile_records(tmp_path):
 
 
 def test_every_reader_stream_has_its_place_in_the_chronology():
-    from dioscorides_reader import private_streams, render, venenis
-    keys = [config["key"] for config in render.EDITIONS] + [private_streams.KEY, venenis.KEY]
+    from dioscorides_reader import render, venenis
+    keys = [config["key"] for config in render.EDITIONS] + [venenis.KEY]
     assert set(keys) <= set(render.CHRONOLOGY)
     order = list(render.chronological({key: None for key in sorted(keys)}))
     assert order[:3] == ["mattioli1554", "mattioli1554-eng", "sprengel1829-grc"]
