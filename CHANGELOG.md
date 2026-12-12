@@ -8,6 +8,15 @@ shows it beside the reader version under **Reading settings**. Release tags
 While the reader is in alpha, a minor version (0.x.0) adds or reorganises how people read;
 a patch version (0.x.y) fixes behaviour without changing the layout.
 
+## 0.17.0-alpha — 2026-12-12
+
+- New: the project's in-house English of Dioscorides, a model-assisted translation of Wellmann's Greek, all 835
+  chapters, paired with Wellmann. It is published as an unreviewed draft and is not for citation: the label says so
+  in the edition picker and above every chapter, and its source and credits carry the rights statement (all rights
+  reserved; research preview; licence pending) and the notice. Before publication, every sentence that shared a run
+  of eight or more words with another, in-copyright English translation was re-rendered from the Greek (362
+  sentences in 256 chapters). Corpus cce32d06 adds only this stream; every other text is unchanged.
+
 ## 0.16.2-alpha — 2026-12-12
 
 - Gunther (Goodyer's English of 1655) takes its place by its edition, 1934: after Wellmann, no longer after
