@@ -4,8 +4,10 @@ Published as a labelled, unreviewed draft, not for citation (Sean Coughlin, 2026
 it in-house; the reader had built it only privately, behind a guard against leaks into public output, now retired).
 Its chapters name the Wellmann chapters they render (@corresp), and the reader pairs them through those.
 The translation has no chapter titles (its producer omits editorial headings); the reader labels each chapter for
-navigation with the Greek headword of its Wellmann chapter(s) (headings; wellmann-edition's editorial headwords),
-shown in the contents and at the head of the chapter with its number (Sean, 2026-12-12).
+navigation with a short English name of its subject in the translation's own words ("Nard", "Celtic nard", "Mountain
+nard"; headwords/inhouse-english.tsv, Sean, 2026-12-12), shown in the contents and at the head of the chapter with
+its number. The Greek headword of its Wellmann chapter(s) (wellmann-edition's editorial headwords) stands beside each
+name in that table, for review.
 """
 import csv
 import hashlib
@@ -45,6 +47,22 @@ def chapter_pairing(bundle, entry):
 
 CHAPTER_KEY = re.compile(r"\d+[A-Za-z]*")
 HEADWORDS_LOCK = Path(__file__).resolve().parents[2] / "headwords.lock.json"
+ENGLISH_HEADINGS = Path(__file__).resolve().parents[2] / "headwords/inhouse-english.tsv"
+GREEK = re.compile(r"[\u0370-\u03FF\u1F00-\u1FFF]")
+
+
+def load_english(path=ENGLISH_HEADINGS):
+    """{in-house chapter: English heading} from headwords/inhouse-english.tsv (chapter, greek, english); {} when absent.
+    A chapter named twice, or an English heading with Greek letters in it, is refused."""
+    if not path.exists():
+        return {}
+    out = {}
+    for row in csv.DictReader(path.read_text(encoding="utf-8").splitlines(), delimiter="\t"):
+        chapter, english = row["chapter"], row["english"].strip()
+        if chapter in out or not english or GREEK.search(english):
+            raise ValueError(f"English heading of in-house chapter {chapter} is repeated, empty or not English")
+        out[chapter] = english
+    return out
 
 
 def load_headwords(lock_path=HEADWORDS_LOCK):
@@ -62,12 +80,18 @@ def load_headwords(lock_path=HEADWORDS_LOCK):
     return {row["wellmann"]: row["headword"] for row in rows}
 
 
-def headings(pairing, headwords, wellmann_labels):
-    """{book.chapter: heading} for every chapter of the in-house English: the Greek headword of the Wellmann chapter(s)
-    it renders (several joined with ' / '), no English (Sean, 2026-12-12); a recension (RV) chapter takes its chapter's
-    headword, marked (RV); Wellmann's Greek title only where no target has a headword; a preface is 'Preface'."""
+def headings(pairing, headwords, wellmann_labels, english=None):
+    """{book.chapter: heading} for every chapter of the in-house English: its English name (english, Sean, 2026-12-12);
+    with no English table, the Greek headword of the Wellmann chapter(s) it renders (several joined with ' / '); a
+    recension (RV) chapter takes its chapter's headword, marked (RV); Wellmann's Greek title only where no target has a
+    headword; a preface is 'Preface'. With an English table, a chapter it does not name is refused."""
     out = {}
     for key, targets in pairing['to_wellmann'].items():
+        if english:
+            if key not in english:
+                raise ValueError(f"No English heading for in-house chapter {key} (headwords/inhouse-english.tsv)")
+            out[key] = english[key]
+            continue
         chapter = key.split('.', 1)[1]
         if not CHAPTER_KEY.fullmatch(chapter):
             out[key] = 'Preface' if chapter in ('preface', 'praef') else chapter.capitalize()

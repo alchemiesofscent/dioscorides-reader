@@ -112,7 +112,8 @@ def compile_bundle(bundle_path: Path, output: Path, lock: Path | None = None,
             config = {**configs[key], "tei_path": selection["tei_path"]}
             if key == inhouse.KEY:
                 config["headings"] = inhouse.headings(inhouse.chapter_pairing(bundle, selection),
-                                                      inhouse.load_headwords(), wellmann_labels)
+                                                      inhouse.load_headwords(), wellmann_labels,
+                                                      inhouse.load_english())
             if key.startswith('berendes1902'):
                 config.update(matter_config, include_matter=True)
             edition = render.build_edition(config, wellmann_labels if key == "wellmann1906" else table,
@@ -126,7 +127,8 @@ def compile_bundle(bundle_path: Path, output: Path, lock: Path | None = None,
             if pairing:
                 edition["pairing"] = pairing
             if config.get("headings"):
-                edition["derived_labels"] = "Wellmann's Greek headwords (wellmann-edition, headwords.lock.json)"
+                edition["derived_labels"] = ("English names of the chapters' subjects in the translation's words "
+                                             "(headwords/inhouse-english.tsv)")
             editions[key] = edition
         if venenis.KEY in local_texts:
             tei, entry = venenis.prepare(local_texts[venenis.KEY], scratch)

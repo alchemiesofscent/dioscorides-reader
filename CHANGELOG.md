@@ -8,6 +8,12 @@ shows it beside the reader version under **Reading settings**. Release tags
 While the reader is in alpha, a minor version (0.x.0) adds or reorganises how people read;
 a patch version (0.x.y) fixes behaviour without changing the layout.
 
+## 0.18.3-alpha — 2026-12-12
+
+- In-house English: the chapter headings are English names of each chapter's subject in the translation's own words,
+  one per chapter: "1.7 · Spikenard", "1.8 · Celtic nard", "1.9 · Mountain nard", "1.5 · Indian cyperus",
+  "5.49 · Thyme wine", instead of the Greek headwords of 0.18.2.
+
 ## 0.18.2-alpha — 2026-12-12
 
 - In-house English: the chapter headings are Wellmann's Greek headwords (e.g. "1.5 · κύπερος Ἰνδική", "1.9 · νάρδος

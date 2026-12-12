@@ -53,10 +53,10 @@ def test_a_public_build_carries_the_stream_with_its_label_and_pairing(bundle_wit
     assert edition['pairing']['to_wellmann']['1.1'] == ['1.1']
     book = json.loads((output / f'data/{KEY}/book-1.json').read_text())
     assert TEXT in book['chapters']['1']['html']
-    # the reader's heading: the project's name of the Wellmann chapter's substance, with the chapter number
-    assert book['chapters']['1']['label'] == 'ἶρις' and edition['derived_labels']
+    # the reader's heading: the English name of the chapter's subject, with the chapter number
+    assert book['chapters']['1']['label'] == 'Iris' and edition['derived_labels']
     assert book['chapters']['1']['html'].startswith('<h3 class="chapter-head reader-head"')
-    assert '1.1 · ἶρις</h3>' in book['chapters']['1']['html']
+    assert '1.1 · Iris</h3>' in book['chapters']['1']['html']
 
 
 def test_preface_pairs_by_explicit_source_target(bundle_with_inhouse, tmp_path):
@@ -105,6 +105,28 @@ def test_headings_are_the_greek_headwords_with_fallbacks():
         '1.preface': 'Preface', '1.4': 'κύπερος', '1.5': 'κύπερος Ἰνδική', '1.9': 'νάρδος ὀρεινή',
         '1.4x': 'κύπερος / κύπερος Ἰνδική', '1.90': 'νάρδος ὀρεινή', '2.178RV': 'ἀργεμώνη (RV)',
         '2.179': 'Περὶ Ἑτέρου'}
+
+
+def test_english_headings_win_and_every_chapter_needs_one():
+    pairing = {'to_wellmann': {'1.8': ['1.8'], '1.9': ['1.9']}}
+    headwords = {'1.8': 'νάρδος Κελτική', '1.9': 'νάρδος ὀρεινή'}
+    english = {'1.8': 'Celtic nard', '1.9': 'Mountain nard'}
+    assert inhouse.headings(pairing, headwords, {}, english) == english
+    with pytest.raises(ValueError, match='No English heading for in-house chapter 1.9'):
+        inhouse.headings(pairing, headwords, {}, {'1.8': 'Celtic nard'})
+
+
+def test_the_english_headings_name_each_chapter_apart(tmp_path):
+    english = inhouse.load_english()
+    assert len(english) == 835
+    assert (english['1.4'], english['1.5']) == ('Cyperus', 'Indian cyperus')
+    assert [english[f'1.{n}'] for n in (7, 8, 9)] == ['Spikenard', 'Celtic nard', 'Mountain nard']
+    names = [name for name in english.values() if name != 'Preface']
+    assert len(names) == len(set(names))
+    bad = tmp_path / 'bad.tsv'
+    bad.write_text('chapter\tgreek\tenglish\n1.9\tνάρδος ὀρεινή\tνάρδος ὀρεινή\n', encoding='utf-8')
+    with pytest.raises(ValueError, match='not English'):
+        inhouse.load_english(bad)
 
 
 def test_the_vendored_headwords_match_their_lock():

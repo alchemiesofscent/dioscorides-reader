@@ -5,8 +5,9 @@
 Reads tei/wellmann.xml at COMMIT (git show) and keeps, for each chapter of De materia medica (the first book 1-5;
 the Euporista, numbered from 1 again, are left out), the editor's Greek headword in the nominative
 (<head type="editorial" xml:lang="grc">, e.g. νάρδος ὀρεινή). Keys are written as the corpus pinned in
-corpus.lock.json numbers its Wellmann (1.pr -> 1.praef, 2-5.pr -> arg, 3.73 -> 3.73b). The reader heads the chapters
-of the in-house English with them (Sean, 2026-12-12: Greek headwords, no English equivalents). Writes
+corpus.lock.json numbers its Wellmann (1.pr -> 1.praef, 2-5.pr -> arg, 3.73 -> 3.73b). They stand beside the English
+headings of the in-house English in headwords/inhouse-english.tsv, for review, and head its chapters when that table
+is absent. Writes
 headwords/wellmann.tsv and headwords.lock.json (repository, commit, sha256 of the TEI and of the vendored rows).
 """
 import csv
