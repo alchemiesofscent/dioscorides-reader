@@ -16,6 +16,8 @@ a patch version (0.x.y) fixes behaviour without changing the layout.
   signs comes with the site (a subset of Noto Sans Symbols 2; about 18 KB). The corpus's units are shown as encoded:
   a check against the print has found some given as drachmas where Wellmann prints the ounce; that is being corrected
   in the corpus.
+- In-house English, corpus 1f5a373b: quantities under Wellmann's ounce sign (<·) were given as drachmas; 20 sentences
+  in 16 chapters now say ounces (e.g. 5.49 "100 ounces of thyme").
 
 ## 0.18.0-alpha — 2026-12-12
 
