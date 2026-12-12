@@ -1668,7 +1668,13 @@ def build_edition(cfg: dict, table: dict, report: Report,
             if not ch_n or "/" in ch_n or any(character.isspace() for character in ch_n):
                 raise ValueError(f"Invalid chapter route in {cfg['key']}: {book_n}.{ch_n}")
             rendered = renderer.render_chapter(chapter, entry_pages.get(chapter))
-            if chapter.get("subtype") == "section":
+            if heading := cfg.get("headings", {}).get(f"{book_n}.{ch_n}"):
+                # a heading the reader supplies for navigation (the in-house English has none of its own)
+                label = heading
+                rendered["html"] = (f'<h3 class="chapter-head reader-head" title="Heading supplied by the reader for '
+                                    f'navigation; not part of the translation">{esc(book_n)}.{esc(ch_n)} · {esc(heading)}'
+                                    f'</h3>') + rendered["html"]
+            elif chapter.get("subtype") == "section":
                 label = section_label(cfg, book_n, ch_n, chapter, table, report)
             else:
                 label = chapter_label(cfg, book_n, ch_n, chapter, table, report)

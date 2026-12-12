@@ -3,6 +3,9 @@
 Published as a labelled, unreviewed draft, not for citation (Sean Coughlin, 2026-12-12, amending D239, which had kept
 it in-house; the reader had built it only privately, behind a guard against leaks into public output, now retired).
 Its chapters name the Wellmann chapters they render (@corresp), and the reader pairs them through those.
+The translation has no chapter titles (its producer omits editorial headings); the reader labels each chapter for
+navigation with the project's name of the substance of its Wellmann chapter(s) (headings), shown in the contents and
+at the head of the chapter with its number (Sean, 2026-12-12).
 """
 import re
 
@@ -34,3 +37,38 @@ def chapter_pairing(bundle, entry):
         for target in mapped:
             reverse.setdefault(target, []).append(key)
     return {"to_wellmann": targets, "from_wellmann": reverse}
+
+
+CHAPTER_KEY = re.compile(r"\d+[A-Za-z]*")
+GROUP_LABEL = re.compile(r"(?P<name>.+?) \((?P<english>.+)\)")
+
+
+def group_heading(label):
+    """'akoron (Yellow flag)' -> 'Akoron (Yellow flag)'; 'iris (Iris)' -> 'Iris'; 'ouba (Ouba / Sorb apples)' ->
+    'Ouba (Sorb apples)'."""
+    match = GROUP_LABEL.fullmatch(label.strip())
+    name, english = (match['name'], match['english']) if match else (label.strip(), '')
+    name = name[:1].upper() + name[1:]
+    others = [part for part in english.split(' / ') if part and part.lower() != name.lower()]
+    return f"{name} ({' / '.join(others)})" if others else name
+
+
+def headings(pairing, names, wellmann_labels):
+    """{book.chapter: heading} for every chapter of the in-house English: the project's names (the concordance's group
+    labels, headword-names.json) of the Wellmann chapters it renders, else Wellmann's Greek title; a preface is
+    'Preface'."""
+    groups = {}
+    for wellmann, rows in ((names or {}).get('names') or {}).items():
+        groups[wellmann] = [name for name, edition, _, kind in rows if edition == 'aos' and kind == 'group label']
+    out = {}
+    for key, targets in pairing['to_wellmann'].items():
+        chapter = key.split('.', 1)[1]
+        if not CHAPTER_KEY.fullmatch(chapter):
+            out[key] = 'Preface' if chapter in ('preface', 'praef') else chapter.capitalize()
+            continue
+        labels = list(dict.fromkeys(group_heading(name) for target in targets for name in groups.get(target, [])))
+        if not labels:
+            labels = list(dict.fromkeys(row['label_grc'] for target in targets
+                                        if (row := wellmann_labels.get(target)) and row.get('label_grc')))
+        out[key] = ' / '.join(labels) if labels else ''
+    return {key: heading for key, heading in out.items() if heading}

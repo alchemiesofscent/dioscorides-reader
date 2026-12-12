@@ -8,6 +8,13 @@ shows it beside the reader version under **Reading settings**. Release tags
 While the reader is in alpha, a minor version (0.x.0) adds or reorganises how people read;
 a patch version (0.x.y) fixes behaviour without changing the layout.
 
+## 0.18.0-alpha — 2026-12-12
+
+- In-house English: chapter headings. Each chapter is named in the contents, and headed in the text with its number,
+  by the project's name of its substance (e.g. "1.2 · Akoron (Yellow flag)"; Wellmann's Greek title where the project
+  has no name; "Preface"). The headings are the reader's, for finding one's way; the translation has none of its own.
+  The contents search does not count them as names the edition gives.
+
 ## 0.17.0-alpha — 2026-12-12
 
 - New: the project's in-house English of Dioscorides, a model-assisted translation of Wellmann's Greek, all 835

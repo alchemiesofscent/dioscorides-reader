@@ -110,6 +110,9 @@ def compile_bundle(bundle_path: Path, output: Path, lock: Path | None = None,
             if key not in configs:
                 raise ValueError(f"No reader adapter for exported stream: {key}")
             config = {**configs[key], "tei_path": selection["tei_path"]}
+            if key == inhouse.KEY:
+                config["headings"] = inhouse.headings(inhouse.chapter_pairing(bundle, selection),
+                                                      concordance.load_names(exclude=tuple(exclude)), wellmann_labels)
             if key.startswith('berendes1902'):
                 config.update(matter_config, include_matter=True)
             edition = render.build_edition(config, wellmann_labels if key == "wellmann1906" else table,
@@ -122,6 +125,8 @@ def compile_bundle(bundle_path: Path, output: Path, lock: Path | None = None,
                        else concordance.pairing_for(config, pairings))
             if pairing:
                 edition["pairing"] = pairing
+            if config.get("headings"):
+                edition["derived_labels"] = "the project's names of the substances (headword-names.json)"
             editions[key] = edition
         if venenis.KEY in local_texts:
             tei, entry = venenis.prepare(local_texts[venenis.KEY], scratch)

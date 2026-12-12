@@ -49,6 +49,7 @@
       index.get(w).push(entry);
     };
     for (const [key, edition] of Object.entries(manifest.editions)) {
+      if (edition.derived_labels) continue;  // labels the reader made from the project's names, not the edition's
       const source = sourceLabel(edition.label);
       for (const book of edition.books) {
         if (!BOOK.test(book.n)) continue;

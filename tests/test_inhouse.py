@@ -53,6 +53,10 @@ def test_a_public_build_carries_the_stream_with_its_label_and_pairing(bundle_wit
     assert edition['pairing']['to_wellmann']['1.1'] == ['1.1']
     book = json.loads((output / f'data/{KEY}/book-1.json').read_text())
     assert TEXT in book['chapters']['1']['html']
+    # the reader's heading: the project's name of the Wellmann chapter's substance, with the chapter number
+    assert book['chapters']['1']['label'] == 'Iris' and edition['derived_labels']
+    assert book['chapters']['1']['html'].startswith('<h3 class="chapter-head reader-head"')
+    assert '1.1 · Iris</h3>' in book['chapters']['1']['html']
 
 
 def test_preface_pairs_by_explicit_source_target(bundle_with_inhouse, tmp_path):
@@ -88,3 +92,15 @@ def test_workflows_publish_without_beck_and_paul():
     pages = (Path(__file__).resolve().parents[1] / '.github/workflows/pages.yml').read_text()
     assert '--exclude beck2020 --exclude paul-heiberg-vii' in pages
     assert '--private-include' not in pages
+
+
+def test_headings_come_from_the_project_names_with_fallbacks():
+    assert inhouse.group_heading('akoron (Yellow flag)') == 'Akoron (Yellow flag)'
+    assert inhouse.group_heading('iris (Iris)') == 'Iris'
+    assert inhouse.group_heading('ouba (Ouba / Sorb apples)') == 'Ouba (Sorb apples)'
+    names = {'names': {'1.2': [['akoron (Yellow flag)', 'aos', '', 'group label'], ['Acorus', 'ruel1516', 'lat', 'chapter title']],
+                       '1.4': [['kyperos (Galingale)', 'aos', '', 'group label']], '1.5': [['kyperos (Galingale)', 'aos', '', 'group label']]}}
+    pairing = {'to_wellmann': {'1.preface': ['1.praef'], '1.2': ['1.2'], '1.4': ['1.4', '1.5'], '2.132': ['2.132']}}
+    labels = {'2.132': {'label_grc': 'Περὶ Σέρεως'}}
+    assert inhouse.headings(pairing, names, labels) == {
+        '1.preface': 'Preface', '1.2': 'Akoron (Yellow flag)', '1.4': 'Kyperos (Galingale)', '2.132': 'Περὶ Σέρεως'}

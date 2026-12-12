@@ -119,3 +119,11 @@ test("a long name is shortened at a word", () => {
   assert.equal(H.sourceLabel("Dioscorides Longobardus (Latin, Clm 337; ed. Hofmann 1883–1903)"),
     "Dioscorides Longobardus (Latin, Clm 337)");
 });
+
+test("chapter labels the reader derived from the project's names are not counted as the edition's names", () => {
+  const manifest = JSON.parse(JSON.stringify(MANIFEST));
+  manifest.editions.derived = { label: "In-house English", derived_labels: "names", pairing: pairing(["1.3"]),
+    books: [{ n: "1", chapters: [{ n: "3", label: "Mēon (Baldmoney)" }] }] };
+  const found = H.searchChapters(H.headwordIndex(manifest), manifest, "gunther1934", "baldmoney");
+  assert.equal(found.elsewhere.length, 0);
+});
