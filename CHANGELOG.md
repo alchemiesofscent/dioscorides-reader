@@ -12,6 +12,9 @@ a patch version (0.x.y) fixes behaviour without changing the layout.
 
 - The headword search also finds the in-house English's chapter names: "indian cyperus" or "mountain nard" finds the
   chapter in any edition, with "In-house English (model-assisted draft, not reviewed)" as the source.
+- Corpus 8dd595c3: Mattioli's Latin is accepted (Sean, 12 Dec 2026), and its credits no longer say "Unaccepted
+  candidate; not for publication"; the in-house English follows Sean's rulings at 4.48 ("with a sharpened blade") and
+  4.148 ("nor giving off down when broken"), with 3.30, 3.43 and 3.59 rendered as elsewhere.
 
 ## 0.18.3-alpha — 2026-12-12
 
