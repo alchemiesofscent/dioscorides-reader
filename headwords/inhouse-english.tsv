@@ -122,10 +122,10 @@ chapter	greek	english
 1.120	οὖα	Sorb fruits
 1.121	κοκκυμηλέα	Plum tree
 1.122	κόμαρος	Strawberry tree
-1.123	κόμμι ἀμυγδάλης	Almonds
+1.123	ἀμυγδάλη	Almonds
 1.124	πιστάκια	Pistachio nuts
 1.125	κάρυα βασιλικά	Royal nuts
-1.126	ὀπὸς μορέας	Mulberry
+1.126	μορέα	Mulberry
 1.127	συκόμορον	Sycomore
 1.128	σῦκα	Figs
 1.129	περσαία	Persea
@@ -201,7 +201,7 @@ chapter	greek	english
 2.69	μύες κατοικίδιοι	House mice
 2.70	γάλα αἴγειον γάλα βόειον	Milk
 2.71	τυρός	Cheese
-2.72	λιγνὺς βουτύρου	Butter
+2.72	βούτυρον	Butter
 2.73	οἰσυπηρὰ ἔρια	Greasy wool
 2.74	οἴσυπος	Oisypos
 2.75	πιτύα	Rennet
@@ -324,7 +324,7 @@ chapter	greek	english
 3.4	ἀριστολοχεία	Birthwort
 3.5	γλυκύρριζα	Liquorice
 3.6	κενταύρειον τὸ μέγα	Greater centaury
-3.7	χυλὸς Κενταυρείου	Small centaury
+3.7	κενταύρειον τὸ μικρόν	Small centaury
 3.8	χαμαιλέων λευκός	White chamaeleon
 3.9	χαμαιλέων μέλας	Black chamaeleon
 3.10	κροκοδείλεον	Crocodileion
@@ -378,7 +378,7 @@ chapter	greek	english
 3.58	ἄνηθον	Dill
 3.59	κύμινον ἥμερον	Cultivated cumin
 3.60	κύμινον ἄγριον	Wild cumin
-3.61	κύμινον ἄγριον	Another wild cumin
+3.61	κύμινον ἄγριον ἕτερον	Another wild cumin
 3.62	ἄμι	Ami
 3.63	κόριον / σέλινον (RV)	Coriander / Hawkweed (RV)
 3.64	σέλινον	Celery
@@ -461,11 +461,11 @@ chapter	greek	english
 3.141	λιθόσπερμον	Lithospermon
 3.142	φαληρίς	Phalaris
 3.143	ἐρυθρόδανον	Erythrodanon
-3.144	λογχῖτις ἑτέρα	Lonchitis
+3.144	λογχῖτις	Lonchitis
 3.145	λογχῖτις ἑτέρα	Another lonchitis
 3.146	ἀλθαία	Althaea
 3.147	ἀλκαία	Alkaia
-3.148	κάνναβις ἀγρία	Hemp
+3.148	κάνναβις	Hemp
 3.149	κάνναβις ἀγρία	Wild hemp
 3.150	ἀνάγυρος	Anagyros
 3.151	κηπαία	Kēpaia
@@ -485,8 +485,8 @@ chapter	greek	english
 4.6	πολυγονατον	Polygonaton
 4.7	κληματίς	Klēmatis
 4.8	πολεμώνιον	Polemonion
-4.9	σύμφυτον μικρόν	Rock symphyton
-4.10	σύμφυτον μέγα	Another symphyton
+4.9	σύμφυτον πετραῖον	Rock symphyton
+4.10	σύμφυτον ἄλλο	Another symphyton
 4.11	ὁλόστεον	Holosteon
 4.12	στοιβή	Stoebe
 4.13	κλύμενον	Clymenon
@@ -523,11 +523,11 @@ chapter	greek	english
 4.44	ἰδαία ῥίζα	Idaean root
 4.45	ῥοδία ῥίζα	Rhodian root
 4.46	ἴππουρις	Hippouris
-4.47	ἴππουρις	Another hippouris
+4.47	ἵππουρις ἑτέρα	Another hippouris
 4.48	κόκκος βαφική	Dyer’s kokkos
 4.49	τράγιον	Tragion
-4.50	τράγιον	Another tragion
-4.51	τράγιον ἄλλο	Tragos
+4.50	τράγιον ἄλλο	Another tragion
+4.51	τράγος	Tragos
 4.52	σχοῖνος ἑλεία	Marsh rush
 4.53	λειχὴν ὁ ἐπὶ τῶν πετρῶν	Rock lichen
 4.54	παρωνυχία	Paronychia
@@ -608,7 +608,7 @@ chapter	greek	english
 4.128	φύτευμα	Phyteuma
 4.129	ὑπόγλωσσον	Hypoglosson
 4.130	ἀντίρρινον	Antirrhinon
-4.131	κατανάγκη ἑτέρα	Katananke
+4.131	κατανάγκη	Katananke
 4.132	τριπόλιον	Tripolion
 4.133	κῆμος	Kemos
 4.134	ἀδίαντον	Adianton

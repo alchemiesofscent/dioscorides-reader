@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "repository": "alchemiesofscent/wellmann-edition",
-  "commit": "67dd7f07e01bc29f4c1ca5b9245a84e425788701",
+  "commit": "7e92028ff05c020506b56c0565456c6469668cd5",
   "source": "tei/wellmann.xml",
-  "source_sha256": "a838c47680e17f822d6aa53d1fa1535e9620051f4e931e363069504f4799b437",
+  "source_sha256": "f819708fdc3c8cf55cb174f5d2ef4e24ad54bb35d54352aa7c3ce8ef5b88ad38",
   "vendored": "headwords/wellmann.tsv",
   "rows": 827,
-  "sha256": "1ad90b6d1a8ddf2a5df21ee82d392a605ed87759587bc4c923fcf5a81990cd01"
+  "sha256": "522f53dc7cf8ade4fed66ed88f1b85ac020e4e82e22cbb558afedfb8310ebb1d"
 }
